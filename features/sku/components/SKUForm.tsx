@@ -47,36 +47,30 @@ export function SKUForm(props: Props) {
     setInitialQuantity("0");
     setImage("");
     setSelectedFile(null);
-    revokeBlobUrl(previewUrl);
     setPreviewUrl("");
     setUploadError("");
     setIsUploading(false);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
     const maxSizeBytes = 5 * 1024 * 1024;
     if (file.size > maxSizeBytes) {
       setUploadError("ขนาดไฟล์เกินกำหนด (ต้องไม่เกิน 5 MB)");
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
     if (!allowedTypes.includes(file.type.toLowerCase())) {
       setUploadError("อนุญาตเฉพาะรูปภาพประเภท PNG หรือ JPG เท่านั้น");
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     setUploadError("");
     setSelectedFile(file);
-    revokeBlobUrl(previewUrl);
     setPreviewUrl(URL.createObjectURL(file));
   };
 
