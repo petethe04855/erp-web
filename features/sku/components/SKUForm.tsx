@@ -1,7 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FormDialog } from "@/components/form/FormDialog";
 import { Input } from "@/components/ui/input";
+import { X, Loader2, Image as ImageIcon } from "lucide-react";
+import { getImageUrl } from "@/lib/utils";
+import { skuApi } from "../api/skuApi";
 import type { CreateSKUDTO, UpdateSKUDTO, SKU } from "../types/sku";
 
 interface Props {
@@ -18,12 +21,74 @@ export function SKUForm(props: Props) {
   const [name, setName] = useState("");
   const [initialQuantity, setInitialQuantity] = useState("0");
   const [barcode, setBarcode] = useState("");
+  const [image, setImage] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const revokeBlobUrl = (url: string) => {
+    if (url && url.startsWith("blob:")) {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      revokeBlobUrl(previewUrl);
+    };
+  }, [previewUrl]);
 
   const resetForm = () => {
     setSku("");
     setName("");
     setBarcode("");
     setInitialQuantity("0");
+    setImage("");
+    setSelectedFile(null);
+    revokeBlobUrl(previewUrl);
+    setPreviewUrl("");
+    setUploadError("");
+    setIsUploading(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const maxSizeBytes = 5 * 1024 * 1024;
+    if (file.size > maxSizeBytes) {
+      setUploadError("ขนาดไฟล์เกินกำหนด (ต้องไม่เกิน 5 MB)");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
+    if (!allowedTypes.includes(file.type.toLowerCase())) {
+      setUploadError("อนุญาตเฉพาะรูปภาพประเภท PNG หรือ JPG เท่านั้น");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    setUploadError("");
+    setSelectedFile(file);
+    revokeBlobUrl(previewUrl);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    setImage("");
+    setSelectedFile(null);
+    revokeBlobUrl(previewUrl);
+    setPreviewUrl("");
+    setUploadError("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   // Sync form fields with `open`/`initialData`: adjust state during render (React pattern)
@@ -37,6 +102,11 @@ export function SKUForm(props: Props) {
       setName(d.name || "");
       setBarcode(d.barcode || "");
       setInitialQuantity("0");
+      setImage(d.image || "");
+      setSelectedFile(null);
+      setPreviewUrl(d.image || "");
+      setUploadError("");
+      setIsUploading(false);
     } else {
       resetForm();
     }
@@ -55,15 +125,26 @@ export function SKUForm(props: Props) {
           ? "แก้ไขข้อมูลและรายละเอียดสินค้าหลักของ SKU"
           : "บันทึกข้อมูลสินค้าหลักในระบบ SKU Master (ราคาต้นทุนและราคาขายจะถูกตั้งค่าจากการรับสินค้าเข้า)"
       }
-      isSubmitting={props.isSubmitting}
+      isSubmitting={props.isSubmitting || isUploading}
       onSubmit={async () => {
-        const payload: CreateSKUDTO = {
+        let finalImageUrl = image;
+        if (selectedFile) {
+          setIsUploading(true);
+          try {
+            finalImageUrl = await skuApi.uploadImage(selectedFile);
+          } finally {
+            setIsUploading(false);
+          }
+        }
+
+        const payload: CreateSKUDTO | UpdateSKUDTO = {
           sku,
           name,
           barcode: barcode || undefined,
           cost: props.initialData?.cost || 0,
           category: props.initialData?.category || "Finished Product",
           isBundle: false,
+          image: isEditing ? finalImageUrl || "" : finalImageUrl || undefined,
           ...(isEditing
             ? {}
             : {
@@ -77,6 +158,71 @@ export function SKUForm(props: Props) {
         resetForm();
       }}
     >
+      {/* Product Image Upload Section */}
+      <div className="space-y-1.5">
+        <span className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+          รูปภาพสินค้า (PNG หรือ JPG ขนาดไม่เกิน 5 MB)
+        </span>
+
+        {previewUrl ? (
+          <div className="relative inline-block border border-neutral-200 rounded-lg overflow-hidden bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 p-1">
+            <div className="relative h-28 w-28 flex items-center justify-center">
+              <img
+                src={getImageUrl(previewUrl)}
+                alt="SKU preview"
+                className="h-full w-full object-cover rounded-md"
+              />
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                className="absolute top-1 right-1 bg-rose-600 text-white rounded-full p-1 shadow hover:bg-rose-700 transition-colors"
+                title="ลบรูปภาพ"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <p className="text-[10px] text-neutral-500 text-center truncate max-w-[112px] mt-1 px-1">
+              {selectedFile ? "รอการบันทึก" : "รูปภาพปัจจุบัน"}
+            </p>
+          </div>
+        ) : (
+          <div
+            onClick={() => !isUploading && fileInputRef.current?.click()}
+            className={`flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-4 cursor-pointer transition-colors ${
+              isUploading
+                ? "border-neutral-300 bg-neutral-100 cursor-not-allowed dark:border-neutral-700 dark:bg-neutral-800"
+                : "border-neutral-300 hover:border-neutral-400 bg-neutral-50/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800/50 dark:hover:bg-neutral-800"
+            }`}
+          >
+            {isUploading ? (
+              <Loader2 className="h-7 w-7 text-neutral-400 animate-spin mb-1.5" />
+            ) : (
+              <div className="h-8 w-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-500 mb-1.5 dark:bg-neutral-700 dark:text-neutral-300">
+                <ImageIcon className="h-4 w-4" />
+              </div>
+            )}
+            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+              {isUploading ? "กำลังอัปโหลดรูปภาพ..." : "คลิกเพื่อเลือกไฟล์รูปภาพ"}
+            </span>
+            <span className="text-[11px] text-neutral-400">
+              PNG หรือ JPG ไม่เกิน 5MB
+            </span>
+          </div>
+        )}
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png, image/jpeg, image/jpg"
+          className="hidden"
+          disabled={isUploading}
+          onChange={handleImageFileChange}
+        />
+
+        {uploadError && (
+          <p className="text-xs text-rose-500 mt-1">⚠️ {uploadError}</p>
+        )}
+      </div>
       <label className="block text-xs font-medium">
         SKU{" "}
         {isEditing && (
