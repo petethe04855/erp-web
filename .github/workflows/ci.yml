@@ -1,16 +1,21 @@
-# .github/workflows/ci.yml  (ต่างจากเดิมแค่ Node + versions ยกจาก scheduled-go-job.yml)
 name: Web Frontend CI & Build
 
 on:
   push:
-    branches: [main, dev, 'dev/**']
+    branches:
+      - main
+      - dev
+      - "dev/**"
   pull_request:
-    branches: [main, dev]
+    branches:
+      - main
+      - dev
+  workflow_call:
 
 permissions:
   contents: read
 
-concurrency:                       # กันรันซ้อนเมื่อ push ระหว่าง PR เปิดอยู่
+concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
@@ -20,14 +25,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # จำเป็นสำหรับ Gitleaks เพื่อสแกนประวัติ commit ย้อนหลัง
+
+      - name: Secret Scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4.2.0
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
+          cache: "npm"
+          cache-dependency-path: "package-lock.json"
 
       - name: Install Dependencies
         run: npm ci
@@ -49,3 +61,51 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+  notify-discord:
+    name: Notify Discord
+    needs: [validate-and-build]
+    runs-on: ubuntu-latest
+    if: always() && github.event_name != 'workflow_call'
+    permissions:
+      contents: read
+    steps:
+      - name: Send result to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JOB_RESULT: ${{ needs.validate-and-build.result }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_MSG: ${{ github.event.head_commit.message || github.event.pull_request.title || 'CI Run' }}
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL not set - skipping notification"
+            exit 0
+          fi
+
+          case "$JOB_RESULT" in
+            success)
+              TITLE="✅ Web Frontend CI ผ่าน (Lint, Test & Build)"
+              COLOR=3066993 ;;
+            *)
+              TITLE="❌ Web Frontend CI ไม่ผ่าน (Lint, Test & Build)"
+              COLOR=15158332 ;;
+          esac
+
+          RUN_URL="$GITHUB_SERVER_URL/$REPO/actions/runs/$RUN_ID"
+          SHA_SHORT="${SHA:0:7}"
+
+          jq -n --arg title "$TITLE" --arg color "$COLOR" \
+                --arg fields "**Branch:** $BRANCH
+          **Commit:** $SHA_SHORT - $COMMIT_MSG
+          **Triggered by:** $ACTOR
+          **Result:** $JOB_RESULT" \
+                --arg url "$RUN_URL" \
+                '{embeds: [{title: $title, description: ($fields), color: ($color|tonumber), url: $url}]}' \
+                > payload.json
+
+          curl -sS -X POST -H "Content-Type: application/json" \
+               --data @payload.json "$WEBHOOK_URL"
