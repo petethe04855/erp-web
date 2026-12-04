@@ -64,15 +64,27 @@ jobs:
             exit 1
           fi
 
-      - name: Build and transfer image
+      - name: Build Docker image
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://srv1609370.hstgr.cloud' }}
+        run: docker build --build-arg "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL" -t "erp-web:$GITHUB_SHA" .
+
+      - name: Scan Docker image (Trivy)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: erp-web:${GITHUB_SHA}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Transfer image to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://srv1609370.hstgr.cloud' }}
         run: |
           set -euo pipefail
           ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" true
-          docker build --build-arg "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL" -t "erp-web:$GITHUB_SHA" .
           docker save "erp-web:$GITHUB_SHA" | ssh -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" docker load
 
       - name: Deploy and check web
