@@ -24,8 +24,9 @@ import {
   ChevronDown,
   Calendar,
   Coins,
+  Image as ImageIcon,
 } from "lucide-react";
-import { formatThaiDateTime } from "@/lib/utils";
+import { formatThaiDateTime, getImageUrl } from "@/lib/utils";
 import { SKUReceiptHistoryRow } from "./SKUReceiptHistoryRow";
 import { SKUCostHistoryModal } from "./SKUCostHistoryModal";
 import { SKUBulkDeleteDialog } from "./SKUBulkDeleteDialog";
@@ -71,6 +72,7 @@ export function SKUTable({
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
   const [selectionPage, setSelectionPage] = useState(meta.page);
+  const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
 
   // Selection is scoped to the visible page: clear it when the page changes.
   if (selectionPage !== meta.page) {
@@ -211,6 +213,9 @@ export function SKUTable({
                   </TableHead>
                 )}
                 <TableHead className="w-10 px-3 text-center"></TableHead>
+                <TableHead className="w-16 px-4 py-3 text-center whitespace-nowrap">
+                  รูปภาพ
+                </TableHead>
                 <TableHead className="px-4 py-3 whitespace-nowrap">
                   SKU
                 </TableHead>
@@ -296,6 +301,28 @@ export function SKUTable({
                             <ChevronRight className="h-4 w-4" />
                           )}
                         </button>
+                      </TableCell>
+
+                      {/* Image Thumbnail */}
+                      <TableCell className="px-4 py-3 text-center align-middle">
+                        <div className="h-10 w-10 mx-auto rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 overflow-hidden flex items-center justify-center flex-shrink-0">
+                          {item.image && !failedImages.has(item.id) ? (
+                            <img
+                              src={getImageUrl(item.image)}
+                              alt={item.name}
+                              className="h-full w-full object-cover"
+                              onError={() => {
+                                setFailedImages((prev) => {
+                                  const next = new Set(prev);
+                                  next.add(item.id);
+                                  return next;
+                                });
+                              }}
+                            />
+                          ) : (
+                            <ImageIcon className="h-4 w-4 text-neutral-400 dark:text-neutral-500" />
+                          )}
+                        </div>
                       </TableCell>
 
                       {/* SKU */}
@@ -490,7 +517,7 @@ export function SKUTable({
                       skuId={item.id}
                       skuCode={item.sku}
                       isExpanded={isExpanded}
-                      colSpan={onBulkDelete ? 10 : 9}
+                      colSpan={onBulkDelete ? 11 : 10}
                     />
                   </React.Fragment>
                 );
