@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import React, { useState } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Plus, UploadCloud, Download, ArrowUpFromLine } from "lucide-react";
+import { Plus, UploadCloud, Download, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSKU } from "@/features/sku/hooks/useSKU";
 import { SKUSearch } from "@/features/sku/components/SKUSearch";
@@ -105,6 +105,17 @@ export default function SKUPage() {
           onReset={resetFilters}
         >
           <div className="flex items-center gap-2">
+            <Link
+              href="/booth"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "h-9 whitespace-nowrap text-xs gap-1.5",
+              )}
+              title="ไปหน้า Booth"
+            >
+              <Store className="h-3.5 w-3.5 text-neutral-500" />
+              Booth
+            </Link>
             <Button
               type="button"
               variant="outline"
