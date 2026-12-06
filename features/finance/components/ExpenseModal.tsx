@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/lib/errors";
 
 import React, { useState, useEffect, useRef } from "react";
 import type {
@@ -203,8 +204,8 @@ export function ExpenseModal({
       }
 
       setAiSuccessMessage("✨ AI สกัดข้อมูลจากใบเสร็จสำเร็จ! กรุณาตรวจทานก่อนกดบันทึก");
-    } catch (err: any) {
-      setError(err?.message || "ไม่สามารถสแกนข้อมูลจากใบเสร็จได้");
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "ไม่สามารถสแกนข้อมูลจากใบเสร็จได้"));
     } finally {
       setIsScanningSlip(false);
     }
@@ -248,8 +249,8 @@ export function ExpenseModal({
 
       await onSubmit({ ...formData, slip_url: finalSlipUrl });
       handleModalClose();
-    } catch (err: any) {
-      setError(err?.message || "เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "เกิดข้อผิดพลาดในการบันทึกข้อมูล"));
     } finally {
       setIsUploadingSlip(false);
     }

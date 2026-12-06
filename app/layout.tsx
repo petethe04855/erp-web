@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { QueryProvider } from "@/providers/QueryProvider";
+import { Toaster } from "@/components/common/Toaster";
+import { ConfirmDialogHost } from "@/components/common/ConfirmDialog";
 import { lineSeedSansTH } from "./fonts";
 import "./globals.css";
 
@@ -16,7 +18,11 @@ export default function RootLayout({
   return (
     <html lang="th" className={lineSeedSansTH.variable}>
       <body className={lineSeedSansTH.className}>
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          {children}
+          <Toaster />
+          <ConfirmDialogHost />
+        </QueryProvider>
       </body>
     </html>
   );

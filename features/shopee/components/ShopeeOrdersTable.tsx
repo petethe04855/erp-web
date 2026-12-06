@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/common/Pagination";
 import { ShopeeSKUEditModal } from "./ShopeeSKUEditModal";
 import { shopeeApi } from "../api/shopee.api";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 import type { ShopeeOrder, ShopeeOrderItem } from "../types/shopee.types";
 import type { ApiPaginationMeta } from "@/types/api";
 
@@ -38,15 +41,20 @@ export function ShopeeOrdersTable({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (orderId: string) => {
-    if (!window.confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบคำสั่งซื้อ ${orderId}?`)) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: "ลบคำสั่งซื้อ Shopee",
+      description: `คุณแน่ใจหรือไม่ว่าต้องการลบคำสั่งซื้อ ${orderId}?`,
+      confirmLabel: "ลบคำสั่งซื้อ",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
     setDeletingId(orderId);
     try {
       await shopeeApi.deleteOrder(orderId);
+      toast.success(`ลบคำสั่งซื้อ ${orderId} แล้ว`);
       onRefresh();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete order");
+      toast.error(getErrorMessage(err, "ลบคำสั่งซื้อไม่สำเร็จ"));
     } finally {
       setDeletingId(null);
     }

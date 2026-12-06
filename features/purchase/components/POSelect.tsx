@@ -8,9 +8,22 @@ import { Input } from "@/components/ui/input";
 import { FileText, Loader2, ChevronDown, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+export interface PODetailLine {
+  sku?: string;
+  qty?: number;
+  receivedQty?: number;
+  unitCost?: number;
+  cost?: number;
+}
+
+export interface PODetailRecord {
+  lines?: PODetailLine[];
+  [key: string]: unknown;
+}
+
 export interface POSelectProps {
   value: string; // poNumber e.g. "PO-202603-0001"
-  onChange: (poNumber: string, poData?: PurchaseOrder, poDetail?: any) => void;
+  onChange: (poNumber: string, poData?: PurchaseOrder, poDetail?: PODetailRecord) => void;
   disabled?: boolean;
   className?: string;
   placeholder?: string;

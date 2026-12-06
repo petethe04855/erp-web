@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  AUTH_COOKIE,
+  AUTH_ROUTES,
+  PROTECTED_ROUTE_PREFIXES,
+} from "@/constants/routes";
 
 /**
  * Edge proxy (erp-web-architecture.md §16, migrated to Next.js 16 proxy convention):
@@ -7,56 +12,14 @@ import type { NextRequest } from "next/server";
  * the JWT is still validated by the backend on every API call, and
  * SessionGuard (app/(home)/layout.tsx) remains the in-app second layer that
  * verifies the session with GET /auth/me.
- *
- * Token storage is currently localStorage, which proxy cannot read (it
- * runs on the Edge, outside the browser). A chawy_v2_auth cookie is therefore
- * written alongside the token on login and cleared on logout; proxy
- * checks that cookie. The cookie holds no secret material — it mirrors the
- * presence of the session so unauthenticated navigation is redirected before
- * hydration.
  */
-
-const AUTH_COOKIE = "chawy_v2_auth";
-
-/** Routes that require an authenticated session (§16). */
-const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/sku",
-  "/products",
-  "/inventory",
-  "/orders",
-  "/booth",
-  "/stock-out",
-  "/invoices",
-  "/customers",
-  "/purchase-order",
-  "/quotation",
-  "/reports",
-  "/settings",
-  "/users",
-  "/goods-receive",
-  "/goods-issue",
-  "/tiktok-orders",
-  "/tiktok-setup",
-  "/tiktok-calculator",
-  "/change-password",
-];
-
-/**
- * Routes a signed-in user should not sit on. NOTE: /reset-password must NOT
- * be listed here — a user with mustResetPassword already owns a session
- * cookie, so bouncing them to /dashboard would loop forever with
- * SessionGuard (which pushes them back to /reset-password). SessionGuard
- * decides where such users belong, not the edge proxy.
- */
-const AUTH_ROUTES = ["/login", "/forgot-password"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   const hasSessionCookie = Boolean(request.cookies.get(AUTH_COOKIE)?.value);
 
-  const isProtected = PROTECTED_PREFIXES.some(
+  const isProtected = PROTECTED_ROUTE_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
 
@@ -68,7 +31,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (hasSessionCookie && AUTH_ROUTES.includes(pathname)) {
+  if (
+    hasSessionCookie &&
+    AUTH_ROUTES.includes(pathname as (typeof AUTH_ROUTES)[number])
+  ) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { ImageDropZone } from "@/components/form/ImageDropZone";
 import { SKUSelect } from "@/features/sku/components/SKUSelect";
 import { stockoutApi } from "../api/stockoutApi";
 import { useSaveStockOutConfigMutation } from "../queries/stockoutQueries";
@@ -133,10 +134,14 @@ export function SettingsView({ view, onSaved, onError }: Props) {
             <div className={s.imgCell}>
               {/* eslint-disable-next-line @next/next/no-img-element -- uploaded box photos come from the ERP upload host */}
               {r.image && <img className={s.thumb} src={r.image} alt="" />}
-              <label className={b.smallBtn} style={{ display: "inline-flex", alignItems: "center", cursor: "pointer" }}>
-                {uploading === i ? "กำลังอัป…" : r.image ? "เปลี่ยนรูป" : "ใส่รูป"}
-                <input type="file" accept="image/png,image/jpeg" hidden onChange={(e) => upload(i, e.target.files?.[0])} />
-              </label>
+              <ImageDropZone
+                variant="compact"
+                accept="image/png,image/jpeg"
+                isUploading={uploading === i}
+                compactLabel={r.image ? "เปลี่ยนรูป / ลากวาง" : "ใส่รูป / ลากวาง"}
+                uploadingLabel="กำลังอัป…"
+                onFile={(file) => void upload(i, file)}
+              />
               <button type="button" className={b.iconBtn} aria-label={`ลบกล่อง ${r.name || "นี้"}`} title="ลบกล่องนี้" onClick={() => setRows(rows.filter((_, k) => k !== i))}>
                 <Trash2 size={18} />
               </button>

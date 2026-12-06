@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import type { ContentItem, CreateContentItemDTO, UpdateContentItemDTO } from "../types/live";
 import { useCreateContentItem, useUpdateContentItem, useDeleteContentItem } from "../hooks/useLive";
 import { Calendar, Plus, Trash2, Edit2, X } from "lucide-react";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 
 interface ContentScheduleTableProps {
   items: ContentItem[];
@@ -47,11 +50,18 @@ export const ContentScheduleTable: React.FC<ContentScheduleTableProps> = ({
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("ต้องการลบกำหนดการคอนเทนต์นี้ใช่หรือไม่?")) return;
+    const confirmed = await confirmAction({
+      title: "ลบกำหนดการคอนเทนต์",
+      description: "ต้องการลบกำหนดการคอนเทนต์นี้ใช่หรือไม่?",
+      confirmLabel: "ลบกำหนดการ",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
     try {
       await deleteMutation.mutateAsync(id);
-    } catch (err: any) {
-      alert(err.message || "เกิดข้อผิดพลาดในการลบ");
+      toast.success("ลบกำหนดการคอนเทนต์แล้ว");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "เกิดข้อผิดพลาดในการลบ"));
     }
   };
 
@@ -82,8 +92,8 @@ export const ContentScheduleTable: React.FC<ContentScheduleTableProps> = ({
         await createMutation.mutateAsync(dto);
       }
       setModalOpen(false);
-    } catch (err: any) {
-      alert(err.message || "เกิดข้อผิดพลาดในการบันทึก");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "เกิดข้อผิดพลาดในการบันทึก"));
     }
   };
 

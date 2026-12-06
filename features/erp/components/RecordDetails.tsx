@@ -7,6 +7,8 @@ import type { Resource } from "../api/recordApi";
 import { useAuthStore } from "@/stores/authStore";
 import { getImageUrl } from "@/lib/utils";
 import { downloadBackendPdf } from "@/lib/pdfDownload";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
 
 function pdfErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -307,9 +309,7 @@ export function RecordDetails({
                             `${query.data?.code || "sales-order"}.pdf`,
                           );
                         } catch (err) {
-                          alert(
-                            "Export PDF ไม่สำเร็จ: " + pdfErrorMessage(err),
-                          );
+                          toast.error("Export PDF ไม่สำเร็จ: " + pdfErrorMessage(err));
                         } finally {
                           setExporting(false);
                         }
@@ -365,13 +365,16 @@ export function RecordDetails({
                       className="mr-2"
                       variant={status === "Completed" ? "default" : "outline"}
                       disabled={mutation.isPending}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "ยืนยันเปลี่ยนสถานะเป็น " + status + "?",
-                          )
-                        )
-                          mutation.mutate({ status });
+                      onClick={async () => {
+                        const confirmed = await confirmAction({
+                          title: "ยืนยันเปลี่ยนสถานะ",
+                          description: "ยืนยันเปลี่ยนสถานะเป็น " + status + "?",
+                          variant:
+                            status === "Cancelled" || status === "Rejected"
+                              ? "destructive"
+                              : "default",
+                        });
+                        if (confirmed) mutation.mutate({ status });
                       }}
                     >
                       {status}
@@ -402,7 +405,7 @@ export function RecordDetails({
                         `${query.data?.code || "quotation"}.pdf`,
                       );
                     } catch (err) {
-                      alert("Export PDF ไม่สำเร็จ: " + pdfErrorMessage(err));
+                      toast.error("Export PDF ไม่สำเร็จ: " + pdfErrorMessage(err));
                     } finally {
                       setExporting(false);
                     }
@@ -436,7 +439,7 @@ export function RecordDetails({
                           `${query.data?.code || query.data?.invoiceNo || "invoice"}.pdf`,
                         );
                       } catch (err) {
-                        alert("Export PDF ไม่สำเร็จ: " + pdfErrorMessage(err));
+                        toast.error("Export PDF ไม่สำเร็จ: " + pdfErrorMessage(err));
                       } finally {
                         setExporting(false);
                       }
@@ -449,7 +452,7 @@ export function RecordDetails({
                       <Button
                         className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
                         disabled={mutation.isPending}
-                        onClick={() => {
+                        onClick={async () => {
                           const payAmount =
                             query.data?.balance !== undefined &&
                             Number(query.data.balance) > 0
@@ -460,13 +463,14 @@ export function RecordDetails({
                                     0,
                                 );
 
-                          if (
-                            window.confirm(
-                              `ยืนยันการบันทึกชำระเงินสำหรับใบแจ้งหนี้ ${
-                                query.data?.code || query.data?.invoiceNo || id
-                              }?`,
-                            )
-                          ) {
+                          const confirmed = await confirmAction({
+                            title: "บันทึกการรับชำระเงิน",
+                            description: `ยืนยันการบันทึกชำระเงินสำหรับใบแจ้งหนี้ ${
+                              query.data?.code || query.data?.invoiceNo || id
+                            }?`,
+                            confirmLabel: "ยืนยันชำระเงิน",
+                          });
+                          if (confirmed) {
                             mutation.mutate({ amount: payAmount });
                           }
                         }}

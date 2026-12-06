@@ -4,6 +4,7 @@ import { FormDialog } from "@/components/form/FormDialog";
 import { Input } from "@/components/ui/input";
 import { X, Loader2, Image as ImageIcon } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
+import { ImageDropZone } from "@/components/form/ImageDropZone";
 import { skuApi } from "../api/skuApi";
 import type { CreateSKUDTO, UpdateSKUDTO, SKU } from "../types/sku";
 
@@ -52,25 +53,10 @@ export function SKUForm(props: Props) {
     setIsUploading(false);
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    const maxSizeBytes = 5 * 1024 * 1024;
-    if (file.size > maxSizeBytes) {
-      setUploadError("ขนาดไฟล์เกินกำหนด (ต้องไม่เกิน 5 MB)");
-      return;
-    }
-
-    const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
-    if (!allowedTypes.includes(file.type.toLowerCase())) {
-      setUploadError("อนุญาตเฉพาะรูปภาพประเภท PNG หรือ JPG เท่านั้น");
-      return;
-    }
-
+  const handleImageFileSelect = (file: File) => {
     setUploadError("");
     setSelectedFile(file);
+    revokeBlobUrl(previewUrl);
     setPreviewUrl(URL.createObjectURL(file));
   };
 
@@ -180,38 +166,14 @@ export function SKUForm(props: Props) {
             </p>
           </div>
         ) : (
-          <div
-            onClick={() => !isUploading && fileInputRef.current?.click()}
-            className={`flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-4 cursor-pointer transition-colors ${
-              isUploading
-                ? "border-neutral-300 bg-neutral-100 cursor-not-allowed dark:border-neutral-700 dark:bg-neutral-800"
-                : "border-neutral-300 hover:border-neutral-400 bg-neutral-50/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800/50 dark:hover:bg-neutral-800"
-            }`}
-          >
-            {isUploading ? (
-              <Loader2 className="h-7 w-7 text-neutral-400 animate-spin mb-1.5" />
-            ) : (
-              <div className="h-8 w-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-500 mb-1.5 dark:bg-neutral-700 dark:text-neutral-300">
-                <ImageIcon className="h-4 w-4" />
-              </div>
-            )}
-            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
-              {isUploading ? "กำลังอัปโหลดรูปภาพ..." : "คลิกเพื่อเลือกไฟล์รูปภาพ"}
-            </span>
-            <span className="text-[11px] text-neutral-400">
-              PNG หรือ JPG ไม่เกิน 5MB
-            </span>
-          </div>
+          <ImageDropZone
+            accept="image/png,image/jpeg,image/jpg"
+            isUploading={isUploading}
+            onFile={handleImageFileSelect}
+            onError={setUploadError}
+            hint="PNG หรือ JPG ไม่เกิน 5MB"
+          />
         )}
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/png, image/jpeg, image/jpg"
-          className="hidden"
-          disabled={isUploading}
-          onChange={handleImageFileChange}
-        />
 
         {uploadError && (
           <p className="text-xs text-rose-500 mt-1">⚠️ {uploadError}</p>

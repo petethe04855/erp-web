@@ -2,16 +2,15 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/authStore";
-import { ensureAuthCookie } from "@/stores/authStore";
+import { useAuthStore, ensureAuthCookie } from "@/stores/authStore";
+import { hasAccessToken } from "@/lib/auth";
 import { authApi } from "../api/authApi";
 import { ErrorState } from "@/components/common/ErrorState";
 export function SessionGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const client = useQueryClient();
   const { checked, isAuthenticated, setAuth, logout, user } = useAuthStore();
-  const hasToken =
-    typeof window !== "undefined" && !!localStorage.getItem("chawy_v2_token");
+  const hasToken = hasAccessToken();
   const session = useQuery({
     queryKey: ["session"],
     queryFn: authApi.me,
@@ -19,7 +18,7 @@ export function SessionGuard({ children }: { children: React.ReactNode }) {
     enabled: hasToken,
   });
   useEffect(() => {
-    if (!localStorage.getItem("chawy_v2_token")) logout();
+    if (!hasAccessToken()) logout();
   }, [logout]);
   useEffect(() => {
     if (user?.mustResetPassword) {
@@ -52,8 +51,7 @@ export function SessionGuard({ children }: { children: React.ReactNode }) {
     }
   }, [session.data, setAuth, router]);
   useEffect(() => {
-    const tokenExists =
-      typeof window !== "undefined" && !!localStorage.getItem("chawy_v2_token");
+    const tokenExists = hasAccessToken();
     if (!tokenExists && checked && !isAuthenticated) {
       client.clear();
       router.replace("/login");

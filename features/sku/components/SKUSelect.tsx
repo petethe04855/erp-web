@@ -115,9 +115,11 @@ export function SKUSelect({
   }, [skuList, formulaList, value, shouldLoadFormulas, formulaToSku]);
 
   // Derive augmented SKU data with real Inventory stock
-  const getAugmentedSku = (skuItem?: SKU): SKU | undefined => {
+  type SelectableSKU = SKU & { isFormula?: boolean };
+
+  const getAugmentedSku = (skuItem?: SelectableSKU): SelectableSKU | undefined => {
     if (!skuItem) return undefined;
-    if ((skuItem as any).isFormula) return skuItem;
+    if (skuItem.isFormula) return skuItem;
     if (skuItem.isBundle) return skuItem;
 
     const code = skuItem.sku?.toUpperCase()?.trim();
@@ -270,7 +272,7 @@ export function SKUSelect({
       {showDetails && augmentedSelectedSku && (
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-neutral-50 border border-neutral-200 px-3 py-2 text-xs text-neutral-600">
           <div className="flex items-center gap-1.5 font-medium text-neutral-900">
-            {(augmentedSelectedSku as any).isFormula ? (
+            {augmentedSelectedSku.isFormula ? (
               <Boxes className="h-3.5 w-3.5 text-purple-600" />
             ) : (
               <Package className="h-3.5 w-3.5 text-neutral-500" />
@@ -281,7 +283,7 @@ export function SKUSelect({
           <span className="text-neutral-300">·</span>
 
           <div>
-            {(augmentedSelectedSku as any).isFormula
+            {augmentedSelectedSku.isFormula
               ? "ราคาชุด: "
               : "ราคาขาย: "}
             <span className="font-bold text-neutral-900">
@@ -293,20 +295,20 @@ export function SKUSelect({
                 },
               )}
             </span>
-            {(augmentedSelectedSku as any).isFormula && (
+            {augmentedSelectedSku.isFormula && (
               <span className="ml-1 text-[10px] font-normal text-neutral-400">
                 (คำนวณจากราคาวัตถุดิบ)
               </span>
             )}
           </div>
 
-          {(augmentedSelectedSku as any).isFormula ? (
+          {augmentedSelectedSku.isFormula ? (
             <span className="rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700 border border-purple-200">
               ชุดสินค้า Inventory (เสมือน)
             </span>
           ) : null}
 
-          {(augmentedSelectedSku as any).isFormula ? (
+          {augmentedSelectedSku.isFormula ? (
             <span
               className={`rounded-md px-2 py-0.5 text-[10px] font-semibold border ${
                 (augmentedSelectedSku.availableStock ?? 0) > 0

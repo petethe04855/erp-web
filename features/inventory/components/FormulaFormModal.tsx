@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, Loader2, X, Image as ImageIcon, AlertCircle } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
+import { ImageDropZone } from "@/components/form/ImageDropZone";
 import { formulaApi } from "../api/formulaApi";
 import { skuApi } from "@/features/sku/api/skuApi";
 import type { SKU } from "@/features/sku/types/sku";
@@ -97,19 +98,7 @@ export function FormulaFormModal({
     }
   }, [open, initialData]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setErrorMessage("กรุณาเลือกไฟล์รูปภาพที่ถูกต้อง (PNG, JPG, WebP)");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage("ขนาดไฟล์ต้องไม่เกิน 5 MB");
-      return;
-    }
-
+  const handleFileSelect = (file: File) => {
     setSelectedFile(file);
     if (previewUrl && previewUrl.startsWith("blob:")) {
       URL.revokeObjectURL(previewUrl);
@@ -290,15 +279,6 @@ export function FormulaFormModal({
           </div>
         )}
 
-        {/* Hidden file input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/jpg"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-
         {/* Image Upload Section */}
         <div className="space-y-1.5">
           <span className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
@@ -327,28 +307,13 @@ export function FormulaFormModal({
               </p>
             </div>
           ) : (
-            <div
-              onClick={() => !isUploading && fileInputRef.current?.click()}
-              className={`flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-4 cursor-pointer transition-colors ${
-                isUploading
-                  ? "border-neutral-300 bg-neutral-100 cursor-not-allowed dark:border-neutral-700 dark:bg-neutral-800"
-                  : "border-neutral-300 hover:border-neutral-400 bg-neutral-50/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800/50 dark:hover:bg-neutral-800"
-              }`}
-            >
-              {isUploading ? (
-                <Loader2 className="h-6 w-6 text-neutral-400 animate-spin mb-1" />
-              ) : (
-                <div className="h-8 w-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-500 mb-1.5 dark:bg-neutral-700 dark:text-neutral-300">
-                  <ImageIcon className="h-4 w-4" />
-                </div>
-              )}
-              <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
-                {isUploading ? "กำลังอัปโหลดรูปภาพ..." : "คลิกเพื่อเลือกไฟล์รูปภาพชุดสินค้า"}
-              </span>
-              <span className="text-[11px] text-neutral-400">
-                PNG, JPG หรือ WebP ไม่เกิน 5MB
-              </span>
-            </div>
+            <ImageDropZone
+              accept="image/png,image/jpeg,image/webp,image/jpg"
+              isUploading={isUploading}
+              onFile={handleFileSelect}
+              onError={setErrorMessage}
+              hint="PNG, JPG หรือ WebP ไม่เกิน 5 MB"
+            />
           )}
         </div>
 

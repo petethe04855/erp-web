@@ -1,4 +1,6 @@
 "use client";
+import { toast } from "@/stores/toastStore";
+import { getErrorMessage } from "@/lib/errors";
 
 import React, { useState } from "react";
 import { Pagination } from "@/components/common/Pagination";
@@ -136,9 +138,9 @@ export function SKUTable({
       setIsDeleting(true);
       await onDelete(deletingSku.sku || deletingSku.id);
       setDeletingSku(null);
+      toast.success("ลบ SKU เรียบร้อยแล้ว");
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : String(err);
-      alert(errMsg);
+      toast.error(getErrorMessage(err, "ลบ SKU ไม่สำเร็จ"));
     } finally {
       setIsDeleting(false);
     }
@@ -146,12 +148,9 @@ export function SKUTable({
 
   const handleChangeStatus = async (sku: string | number, status: string) => {
     try {
-      console.log(sku, status);
-
       await onChangeStatus(sku, status);
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : String(err);
-      alert(errMsg);
+      toast.error(getErrorMessage(err, "เปลี่ยนสถานะไม่สำเร็จ"));
     }
   };
 

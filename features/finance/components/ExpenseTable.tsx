@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { isExpenseVoided, type Expense } from "../types/finance";
 import { Edit2, Ban, Tag, Store, ExternalLink, Package, User as UserIcon } from "lucide-react";
 import { SlipPreviewModal } from "./SlipPreviewModal";
+import { promptAction } from "@/stores/confirmStore";
 import { SlipThumb } from "./SlipThumb";
 
 interface ExpenseTableProps {
@@ -179,11 +180,17 @@ export function ExpenseTable({ expenses, isLoading, onEdit, onVoid }: ExpenseTab
                           <Edit2 size={15} />
                         </button>
                         <button
-                          onClick={() => {
-                            const reason = window.prompt(
-                              `ยกเลิกรายการค่าใช้จ่าย ${exp.code}?\nระบบจะลงรายการกลับในสมุดรายวัน และเก็บรายการนี้ไว้เป็นประวัติ\n\nเหตุผลการยกเลิก (ไม่บังคับ):`,
-                              "",
-                            );
+                          type="button"
+                          onClick={async () => {
+                            const reason = await promptAction({
+                              title: `ยกเลิกรายการค่าใช้จ่าย ${exp.code}`,
+                              description:
+                                "ระบบจะลงรายการกลับในสมุดรายวัน และเก็บรายการนี้ไว้เป็นประวัติ",
+                              inputLabel: "เหตุผลการยกเลิก (ไม่บังคับ)",
+                              inputPlaceholder: "ระบุเหตุผล เช่น บันทึกซ้ำ หรือ ยอดไม่ถูกต้อง",
+                              confirmLabel: "ยืนยันยกเลิกรายการ",
+                              variant: "destructive",
+                            });
                             if (reason !== null) onVoid(exp.id, reason.trim());
                           }}
                           className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700 transition-colors"

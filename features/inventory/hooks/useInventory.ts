@@ -3,6 +3,9 @@
 import { useState, useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formulaApi } from "../api/formulaApi";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 import type { InventoryFormula } from "../types/formula";
 
 export function useInventory() {
@@ -119,10 +122,7 @@ export function useInventory() {
       try {
         await toggleStatusMutation.mutateAsync(formula);
       } catch (err: unknown) {
-        alert(
-          "เปลี่ยนสถานะไม่สำเร็จ: " +
-            (err instanceof Error ? err.message : String(err)),
-        );
+        toast.error("เปลี่ยนสถานะไม่สำเร็จ: " + getErrorMessage(err));
       }
     },
     [toggleStatusMutation],
@@ -130,15 +130,18 @@ export function useInventory() {
 
   const handleDelete = useCallback(
     async (formula: InventoryFormula) => {
-      if (!confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบชุด Inventory ${formula.code}?`)) {
-        return;
-      }
+      const confirmed = await confirmAction({
+        title: "ลบชุด Inventory",
+        description: `คุณแน่ใจหรือไม่ว่าต้องการลบชุด Inventory ${formula.code}?`,
+        confirmLabel: "ลบรายการ",
+        variant: "destructive",
+      });
+      if (!confirmed) return;
       try {
         await deleteMutation.mutateAsync(formula);
+        toast.success(`ลบชุด Inventory ${formula.code} เรียบร้อยแล้ว`);
       } catch (err: unknown) {
-        alert(
-          "ลบไม่สำเร็จ: " + (err instanceof Error ? err.message : String(err)),
-        );
+        toast.error("ลบไม่สำเร็จ: " + getErrorMessage(err));
       }
     },
     [deleteMutation],

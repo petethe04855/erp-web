@@ -25,6 +25,8 @@ import {
   useCreateInvoiceFromSOMutation 
 } from "@/features/orders/queries/orderQueries";
 import { usePayInvoiceMutation } from "@/features/invoices/queries/invoiceQueries";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 
 export type DocumentType = "quotation" | "order" | "invoice";
 
@@ -102,14 +104,19 @@ export function DocumentActions({
         showFeedback("ไม่สามารถแปลงได้เนื่องจากใบเสนอราคาหมดอายุแล้ว", true);
         return;
       }
-      if (!window.confirm("ยืนยันแปลงใบเสนอราคานี้เป็น ใบสั่งขาย (Sales Order)?")) return;
+      const confirmed = await confirmAction({
+        title: "แปลงเป็นใบสั่งขาย (Sales Order)",
+        description: "ยืนยันแปลงใบเสนอราคานี้เป็น ใบสั่งขาย (Sales Order)?",
+        confirmLabel: "ยืนยันการแปลง",
+      });
+      if (!confirmed) return;
       try {
-        const res = await convertQuotation.mutateAsync(id);
+        await convertQuotation.mutateAsync(id);
         showFeedback("แปลงเป็นใบสั่งขายเรียบร้อย กำลังนำทาง...");
         onSuccess?.();
         router.push("/orders");
-      } catch (err: any) {
-        showFeedback(err?.response?.data?.message || err?.message || "แปลงเป็นใบสั่งขายไม่สำเร็จ", true);
+      } catch (err: unknown) {
+        showFeedback(getErrorMessage(err, "แปลงเป็นใบสั่งขายไม่สำเร็จ"), true);
       }
     };
 
@@ -152,29 +159,40 @@ export function DocumentActions({
           ? "ยืนยันการจัดส่งสินค้าและตัดสต็อก?"
           : `ยืนยันเปลี่ยนสถานะเป็น ${newStatus}?`;
 
-      if (!window.confirm(confirmText)) return;
+      const confirmed = await confirmAction({
+        title: newStatus === "CANCELLED" ? "ยกเลิกใบสั่งขาย" : "ยืนยันเปลี่ยนสถานะ",
+        description: confirmText,
+        confirmLabel: newStatus === "CANCELLED" ? "ยืนยันยกเลิก" : "ยืนยัน",
+        variant: newStatus === "CANCELLED" ? "destructive" : "default",
+      });
+      if (!confirmed) return;
 
       try {
         await updateOrderStatus.mutateAsync({ id, status: newStatus });
         showFeedback(`อัปเดตสถานะเป็น ${newStatus} สำเร็จ`);
         onSuccess?.();
-      } catch (err: any) {
-        showFeedback(err?.response?.data?.message || err?.message || "ไม่สามารถเปลี่ยนสถานะได้", true);
+      } catch (err: unknown) {
+        showFeedback(getErrorMessage(err, "ไม่สามารถเปลี่ยนสถานะได้"), true);
       }
     };
 
     const handleCreateInvoice = async () => {
       if (!code && !id) return;
       const ref = code || id;
-      if (!window.confirm(`ยืนยันการออกใบแจ้งหนี้จากใบสั่งขาย ${ref}?`)) return;
+      const confirmed = await confirmAction({
+        title: "ออกใบแจ้งหนี้",
+        description: `ยืนยันการออกใบแจ้งหนี้จากใบสั่งขาย ${ref}?`,
+        confirmLabel: "ออกใบแจ้งหนี้",
+      });
+      if (!confirmed) return;
 
       try {
         await createInvoice.mutateAsync(ref);
         showFeedback("ออกใบแจ้งหนี้สำเร็จ กำลังนำทาง...");
         onSuccess?.();
         router.push("/invoices");
-      } catch (err: any) {
-        showFeedback(err?.response?.data?.message || err?.message || "ออกใบแจ้งหนี้ไม่สำเร็จ", true);
+      } catch (err: unknown) {
+        showFeedback(getErrorMessage(err, "ออกใบแจ้งหนี้ไม่สำเร็จ"), true);
       }
     };
 
@@ -234,15 +252,18 @@ export function DocumentActions({
 
     const handleDirectPay = async () => {
       const payVal = balance !== undefined && balance > 0 ? balance : amount;
-      if (!window.confirm(`ยืนยันการบันทึกชำระเงินสำหรับ ${code || `INV-${id}`}?`)) {
-        return;
-      }
+      const confirmed = await confirmAction({
+        title: "บันทึกการรับชำระเงิน",
+        description: `ยืนยันการบันทึกชำระเงินสำหรับ ${code || `INV-${id}`}?`,
+        confirmLabel: "ยืนยันชำระเงิน",
+      });
+      if (!confirmed) return;
       try {
         await payInvoice.mutateAsync({ id, amount: payVal });
         showFeedback("บันทึกการรับชำระเงินสำเร็จ");
         onSuccess?.();
-      } catch (err: any) {
-        showFeedback(err?.response?.data?.message || err?.message || "บันทึกการรับชำระเงินไม่สำเร็จ", true);
+      } catch (err: unknown) {
+        showFeedback(getErrorMessage(err, "บันทึกการรับชำระเงินไม่สำเร็จ"), true);
       }
     };
 

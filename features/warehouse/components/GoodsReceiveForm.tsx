@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { FormDialog } from "@/components/form/FormDialog";
 import { Input } from "@/components/ui/input";
-import { POSelect } from "@/features/purchase/components/POSelect";
+import { POSelect, type PODetailRecord } from "@/features/purchase/components/POSelect";
+import type { SKU } from "@/features/sku/types/sku";
 import type { PurchaseOrder } from "@/features/purchase/types/purchase";
 import { SKUSelect } from "@/features/sku/components/SKUSelect";
 import type { CreateGoodsReceiveDTO } from "../types/warehouse";
@@ -61,7 +62,7 @@ export function GoodsReceiveForm(props: Props) {
   const handlePOChange = (
     poNumber: string,
     poData?: PurchaseOrder,
-    poDetail?: any,
+    poDetail?: PODetailRecord,
   ) => {
     setPo(poNumber);
     setSelectedPoData(poData || null);
@@ -74,7 +75,7 @@ export function GoodsReceiveForm(props: Props) {
     ) {
       // Find first item with pending balance
       const pendingItem =
-        poDetail.lines.find((line: any) => {
+        poDetail.lines.find((line) => {
           const remaining = (line.qty || 0) - (line.receivedQty || 0);
           return remaining > 0;
         }) || poDetail.lines[0];
@@ -94,7 +95,7 @@ export function GoodsReceiveForm(props: Props) {
     }
   };
 
-  const handleSKUChange = (val: string, skuItem?: any) => {
+  const handleSKUChange = (val: string, skuItem?: SKU) => {
     setSku(val);
     if (skuItem) {
       if (!unitCost && skuItem.cost && skuItem.cost > 0) {

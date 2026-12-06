@@ -1,12 +1,13 @@
 import { create } from "zustand";
+import { AUTH_COOKIE } from "@/constants/routes";
+import { clearAccessToken, setAccessToken } from "@/lib/auth";
 
 /**
- * Session-presence cookie read by middleware.ts (Edge runtime cannot access
+ * Session-presence cookie read by proxy.ts (Edge runtime cannot access
  * localStorage). It carries no secret — only the fact that a session exists;
  * the JWT itself stays in localStorage and every API call is still validated
  * by the backend.
  */
-const AUTH_COOKIE = "chawy_v2_auth";
 
 function setAuthCookie() {
   if (typeof document === "undefined") return;
@@ -49,7 +50,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   checked: false,
   setAuth: (user, token) => {
-    if (token) localStorage.setItem("chawy_v2_token", token);
+    if (token) setAccessToken(token);
     setAuthCookie();
     set({ user, isAuthenticated: true, checked: true });
   },
@@ -59,8 +60,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }));
   },
   logout: () => {
-    if (typeof window !== "undefined")
-      localStorage.removeItem("chawy_v2_token");
+    clearAccessToken();
     clearAuthCookie();
     set({ user: null, isAuthenticated: false, checked: true });
   },

@@ -1,4 +1,7 @@
 "use client";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -49,28 +52,40 @@ export function UserTable({
     const confirmMsg = nextState
       ? `ต้องการเปิดใช้งานบัญชี "${user.email}" ใช่หรือไม่?`
       : `ต้องการปิดใช้งานบัญชี "${user.email}" ใช่หรือไม่? ผู้ใช้นี้จะไม่สามารถเข้าสู่ระบบได้`;
-    if (!window.confirm(confirmMsg)) return;
+    const confirmed = await confirmAction({
+      title: nextState ? "เปิดใช้งานบัญชีผู้ใช้" : "ปิดใช้งานบัญชีผู้ใช้",
+      description: confirmMsg,
+      confirmLabel: nextState ? "เปิดใช้งาน" : "ปิดใช้งาน",
+      variant: nextState ? "default" : "destructive",
+    });
+    if (!confirmed) return;
 
     setBusyId(user.id);
     try {
       await onToggleStatus(user.id, user.isActive);
+      toast.success(nextState ? "เปิดใช้งานบัญชีแล้ว" : "ปิดใช้งานบัญชีแล้ว");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "ไม่สามารถเปลี่ยนสถานะผู้ใช้งานได้";
-      alert(msg);
+      toast.error(getErrorMessage(err, "ไม่สามารถเปลี่ยนสถานะผู้ใช้งานได้"));
     } finally {
       setBusyId(null);
     }
   };
 
   const handleDelete = async (user: AppUser) => {
-    if (!window.confirm(`ยืนยันการลบบัญชี "${user.email}" อย่างถาวร?`)) return;
+    const confirmed = await confirmAction({
+      title: "ลบบัญชีผู้ใช้งาน",
+      description: `ยืนยันการลบบัญชี "${user.email}" อย่างถาวร?`,
+      confirmLabel: "ลบบัญชี",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
 
     setBusyId(user.id);
     try {
       await onDelete(user.id);
+      toast.success(`ลบบัญชี "${user.email}" แล้ว`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลผู้ใช้งานได้";
-      alert(msg);
+      toast.error(getErrorMessage(err, "ไม่สามารถลบข้อมูลผู้ใช้งานได้"));
     } finally {
       setBusyId(null);
     }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { getErrorMessage } from "@/lib/errors";
 import type { LivePlatform, LiveSession, CreateLiveSessionDTO, UpdateLiveSessionDTO } from "../types/live";
 import { useCreateLiveSession, useUpdateLiveSession } from "../hooks/useLive";
 import { userApi } from "@/features/users/api/userApi";
@@ -126,8 +127,8 @@ export const LiveCheckoutModal: React.FC<LiveCheckoutModalProps> = ({
         await createMutation.mutateAsync(dto);
       }
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err?.response?.data?.message || err?.message || "เกิดข้อผิดพลาดในการบันทึก");
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err, "เกิดข้อผิดพลาดในการบันทึก"));
     }
   };
 

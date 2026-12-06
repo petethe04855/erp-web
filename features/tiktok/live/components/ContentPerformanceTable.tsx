@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import type { ContentItem, CreateContentItemDTO, UpdateContentItemDTO } from "../types/live";
 import { useCreateContentItem, useUpdateContentItem, useDeleteContentItem } from "../hooks/useLive";
 import { BarChart3, Plus, Trash2, Edit2, X, TrendingUp } from "lucide-react";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 
 interface ContentPerformanceTableProps {
   items: ContentItem[];
@@ -50,11 +53,18 @@ export const ContentPerformanceTable: React.FC<ContentPerformanceTableProps> = (
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("ต้องการลบรายงานผลงานคอนเทนต์นี้ใช่หรือไม่?")) return;
+    const confirmed = await confirmAction({
+      title: "ลบรายงานผลงานคอนเทนต์",
+      description: "ต้องการลบรายงานผลงานคอนเทนต์นี้ใช่หรือไม่?",
+      confirmLabel: "ลบรายงาน",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
     try {
       await deleteMutation.mutateAsync(id);
-    } catch (err: any) {
-      alert(err.message || "เกิดข้อผิดพลาดในการลบ");
+      toast.success("ลบรายงานผลงานคอนเทนต์แล้ว");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "เกิดข้อผิดพลาดในการลบ"));
     }
   };
 
@@ -87,8 +97,8 @@ export const ContentPerformanceTable: React.FC<ContentPerformanceTableProps> = (
         await createMutation.mutateAsync(dto);
       }
       setModalOpen(false);
-    } catch (err: any) {
-      alert(err.message || "เกิดข้อผิดพลาดในการบันทึก");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "เกิดข้อผิดพลาดในการบันทึก"));
     }
   };
 

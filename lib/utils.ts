@@ -36,15 +36,42 @@ export function formatThaiDateTime(
   }).format(d);
 }
 
+const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
 export function getImageUrl(path?: string | null): string {
   if (!path) return "";
-  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("blob:") || path.startsWith("data:")) {
-    return path;
+  const trimmed = path.trim();
+  if (!trimmed) return "";
+
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("blob:")) {
+    return trimmed;
   }
+  if (trimmed.startsWith("data:")) {
+    return SAFE_DATA_IMAGE_RE.test(trimmed) ? trimmed : "";
+  }
+  // Reject dangerous URI schemes like javascript: or vbscript:
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
+    return "";
+  }
+
   const configured = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
   const origin = configured.replace(/\/api(?:\/v1)?\/?$/, "").replace(/\/$/, "");
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
   return `${origin}${cleanPath}`;
+}
+
+/**
+ * Validates that an external URL (e.g. OAuth authorization URL) uses HTTPS
+ * before opening or redirecting the browser to it.
+ */
+export function isSafeExternalUrl(url: string | null | undefined): boolean {
+  if (!url || typeof url !== "string") return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 /**

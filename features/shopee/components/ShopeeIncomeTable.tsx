@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/common/Pagination";
 import { shopeeApi } from "../api/shopee.api";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 import type { ShopeeIncome } from "../types/shopee.types";
 import type { ApiPaginationMeta } from "@/types/api";
 
@@ -39,21 +42,20 @@ export function ShopeeIncomeTable({
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const handleDelete = async (id: number, orderId: string) => {
-    if (
-      !window.confirm(
-        `คุณแน่ใจหรือไม่ว่าต้องการลบรายการโอนเงินของ Order ${orderId}?`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: "ลบรายการโอนเงิน Shopee",
+      description: `คุณแน่ใจหรือไม่ว่าต้องการลบรายการโอนเงินของ Order ${orderId}?`,
+      confirmLabel: "ลบรายการ",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
     setDeletingId(id);
     try {
       await shopeeApi.deleteIncome(id);
+      toast.success(`ลบรายการโอนเงินของ ${orderId} แล้ว`);
       onRefresh();
     } catch (err: unknown) {
-      alert(
-        err instanceof Error ? err.message : "Failed to delete income record",
-      );
+      toast.error(getErrorMessage(err, "ลบรายการโอนเงินไม่สำเร็จ"));
     } finally {
       setDeletingId(null);
     }

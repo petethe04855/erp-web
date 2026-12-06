@@ -65,4 +65,23 @@ describe("proxy - auth routing", () => {
     });
     expect(proxy(req("/booth", "1"))).toEqual({ kind: "next" });
   });
+
+  it("redirects unauthenticated requests for newly protected ERP modules", () => {
+    const routes = [
+      "/crm/tiktok-provinces",
+      "/finance/expenses",
+      "/my-live",
+      "/returns",
+      "/role-permissions",
+      "/shopee/orders",
+      "/tiktok-live",
+    ];
+    for (const path of routes) {
+      expect(proxy(req(path, undefined))).toEqual({
+        kind: "redirect",
+        url: `http://localhost:3000/login?next=${encodeURIComponent(path)}`,
+      });
+      expect(proxy(req(path, "1"))).toEqual({ kind: "next" });
+    }
+  });
 });

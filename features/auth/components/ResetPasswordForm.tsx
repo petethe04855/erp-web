@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi } from "../api/authApi";
 import { useAuthStore } from "@/stores/authStore";
+import { hasAccessToken } from "@/lib/auth";
 import { PasswordHints } from "@/components/form/PasswordHints";
 
 export function ResetPasswordForm() {
@@ -16,7 +17,7 @@ export function ResetPasswordForm() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && !localStorage.getItem("chawy_v2_token")) {
+    if (typeof window !== "undefined" && !hasAccessToken()) {
       router.replace("/login");
     }
   }, [router]);

@@ -18,6 +18,9 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { formulaApi } from "../api/formulaApi";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 import type { InventoryFormula } from "../types/formula";
 import { FormulaFormModal } from "./FormulaFormModal";
 
@@ -70,14 +73,20 @@ export function FormulaListModal({ open, onOpenChange }: Props) {
         setSelectedFormula((prev) => (prev ? { ...prev, isActive: updated.isActive } : null));
       }
     } catch (err: unknown) {
-      alert("เปลี่ยนสถานะไม่สำเร็จ: " + (err instanceof Error ? err.message : String(err)));
+      toast.error("เปลี่ยนสถานะไม่สำเร็จ: " + getErrorMessage(err));
     } finally {
       setTogglingId(null);
     }
   };
 
   const handleDelete = async (formula: InventoryFormula) => {
-    if (!confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบสูตรตัดสต็อก ${formula.code}?`)) return;
+    const confirmed = await confirmAction({
+      title: "ลบสูตรตัดสต็อก",
+      description: `คุณแน่ใจหรือไม่ว่าต้องการลบสูตรตัดสต็อก ${formula.code}?`,
+      confirmLabel: "ลบสูตร",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
     try {
       setDeletingId(formula.id);
       await formulaApi.deleteFormula(formula.code);
@@ -85,8 +94,9 @@ export function FormulaListModal({ open, onOpenChange }: Props) {
       if (selectedFormula?.id === formula.id) {
         setSelectedFormula(null);
       }
+      toast.success(`ลบสูตร ${formula.code} เรียบร้อยแล้ว`);
     } catch (err: unknown) {
-      alert("ลบสูตรไม่สำเร็จ: " + (err instanceof Error ? err.message : String(err)));
+      toast.error("ลบสูตรไม่สำเร็จ: " + getErrorMessage(err));
     } finally {
       setDeletingId(null);
     }

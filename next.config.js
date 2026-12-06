@@ -49,12 +49,33 @@ const nextConfig = {
     ];
   },
   async headers() {
+    const rawApi =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+    const apiOrigin = rawApi
+      .replace(/\/api(?:\/v1)?\/?$/, "")
+      .replace(/\/$/, "");
+
+    const cspDirectives = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      `img-src 'self' blob: data: ${apiOrigin} https:`,
+      "font-src 'self' data:",
+      `connect-src 'self' ${apiOrigin} https:`,
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join("; ");
+
     return [
       {
         source: "/(.*)",
         headers: [
+          { key: "Content-Security-Policy", value: cspDirectives },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-DNS-Prefetch-Control", value: "off" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",

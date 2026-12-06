@@ -9,6 +9,9 @@ import { ShoppingBag, Calculator } from "lucide-react";
 import { useTikTokConnection } from "@/features/tiktok/hooks/useTikTok";
 import { TikTokConnectionCard } from "@/features/tiktok/components/TikTokConnectionCard";
 import { tiktokApi } from "@/features/tiktok/api/tiktokApi";
+import { isSafeExternalUrl } from "@/lib/utils";
+import { getErrorMessage } from "@/lib/errors";
+import { toast } from "@/stores/toastStore";
 
 export default function TikTokSetupPage() {
   const {
@@ -27,6 +30,11 @@ export default function TikTokSetupPage() {
     setIsConnecting(true);
     try {
       const res = await tiktokApi.startConnect();
+      if (!isSafeExternalUrl(res.authorizationUrl)) {
+        authWindow?.close();
+        toast.error("URL สำหรับเชื่อมต่อ TikTok ไม่ถูกต้องหรือไม่ปลอดภัย");
+        return;
+      }
       if (authWindow) {
         authWindow.location.href = res.authorizationUrl;
       } else {
@@ -34,7 +42,7 @@ export default function TikTokSetupPage() {
       }
     } catch (err) {
       authWindow?.close();
-      console.error("Failed to initiate TikTok connection:", err);
+      toast.error(getErrorMessage(err, "ไม่สามารถเริ่มเชื่อมต่อ TikTok ได้"));
     } finally {
       setIsConnecting(false);
     }

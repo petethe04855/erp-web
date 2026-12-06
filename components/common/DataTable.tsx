@@ -1,7 +1,7 @@
 "use client";
 
 import { Pagination } from "./Pagination";
-import { Loading } from "./Loading";
+import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
 import type { ApiPaginationMeta } from "@/types/api";
 
@@ -10,6 +10,55 @@ export interface Column<T> {
   label: string;
   money?: boolean;
   render?: (row: T) => React.ReactNode;
+}
+
+function TableSkeleton({
+  columnCount,
+  hasActions,
+}: {
+  columnCount: number;
+  hasActions: boolean;
+}) {
+  const totalCols = columnCount + (hasActions ? 1 : 0);
+  return (
+    <section
+      aria-busy="true"
+      aria-label="กำลังโหลดข้อมูล"
+      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+    >
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+        <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
+        <div className="h-3.5 w-16 animate-pulse rounded bg-slate-100" />
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="border-b border-slate-200/80 bg-slate-50/80">
+            <tr>
+              {Array.from({ length: totalCols }).map((_, idx) => (
+                <th key={idx} className="px-5 py-3">
+                  <div className="h-3 w-16 animate-pulse rounded bg-slate-200" />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {Array.from({ length: 6 }).map((_, rowIdx) => (
+              <tr key={rowIdx}>
+                {Array.from({ length: totalCols }).map((_, colIdx) => (
+                  <td key={colIdx} className="px-5 py-3.5">
+                    <div
+                      className="h-3.5 animate-pulse rounded bg-slate-100"
+                      style={{ width: `${55 + ((rowIdx * 17 + colIdx * 23) % 35)}%` }}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
 
 export function DataTable<T extends { id: string | number }>({
@@ -33,14 +82,17 @@ export function DataTable<T extends { id: string | number }>({
   onLimitChange?: (limit: number) => void;
   actions?: (row: T) => React.ReactNode;
 }) {
-  if (isLoading) return <Loading message="กำลังโหลดข้อมูล…" />;
-  if (isError)
+  if (isLoading) {
+    return <TableSkeleton columnCount={columns.length} hasActions={Boolean(actions)} />;
+  }
+  if (isError) {
     return (
       <ErrorState
         message="โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ ERP API"
         onRetry={onRetry}
       />
     );
+  }
 
   const limit = meta.limit || 10;
   const totalPages =
@@ -49,25 +101,25 @@ export function DataTable<T extends { id: string | number }>({
       : Math.max(1, Math.ceil(meta.total / limit));
 
   return (
-    <section className="border border-neutral-200 bg-white rounded-xl overflow-hidden shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 dark:border-neutral-800">
-        <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+        <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
           รายการทั้งหมด
         </span>
-        <span className="text-xs text-neutral-500">
+        <span className="text-xs tabular-nums text-slate-500">
           {meta.total.toLocaleString("th-TH")} รายการ
         </span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-50/80 border-b border-neutral-200/80 dark:bg-neutral-900/50 dark:border-neutral-800">
+          <thead className="sticky top-0 z-10 border-b border-slate-200/80 bg-slate-50/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90">
             <tr>
               {columns.map((c) => (
                 <th
                   key={String(c.key)}
                   className={
-                    "px-5 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400 whitespace-nowrap " +
+                    "whitespace-nowrap px-5 py-3 text-xs font-semibold text-slate-600 dark:text-slate-400 " +
                     (c.money ? "text-right" : "text-left")
                   }
                 >
@@ -75,26 +127,26 @@ export function DataTable<T extends { id: string | number }>({
                 </th>
               ))}
               {actions && (
-                <th className="p-3 text-right text-xs font-semibold text-neutral-500">
+                <th className="whitespace-nowrap px-5 py-3 text-right text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <span>จัดการ</span>
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {rows.map((row) => (
               <tr
                 key={row.id}
-                className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/50 transition-colors"
+                className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/50"
               >
                 {columns.map((c) => (
                   <td
                     key={String(c.key)}
                     className={
-                      "px-5 py-3.5 whitespace-nowrap " +
+                      "whitespace-nowrap px-5 py-3 " +
                       (c.money
-                        ? "text-right tabular-nums font-medium text-neutral-900 dark:text-neutral-100"
-                        : "text-left text-neutral-700 dark:text-neutral-300")
+                        ? "text-right font-medium tabular-nums text-slate-900 dark:text-slate-100"
+                        : "text-left text-slate-700 dark:text-slate-300")
                     }
                   >
                     {c.render ? (
@@ -114,7 +166,7 @@ export function DataTable<T extends { id: string | number }>({
                   </td>
                 ))}
                 {actions && (
-                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                  <td className="whitespace-nowrap px-5 py-3 text-right">
                     {actions(row)}
                   </td>
                 )}
@@ -124,18 +176,15 @@ export function DataTable<T extends { id: string | number }>({
         </table>
 
         {rows.length === 0 && (
-          <div className="text-center py-12 text-sm text-neutral-500">
-            <p className="font-medium text-neutral-600 dark:text-neutral-400">
-              ไม่พบข้อมูลตามเงื่อนไขนี้
-            </p>
-            <p className="text-xs text-neutral-400 mt-1">
-              ลองปรับเปลี่ยนคำค้นหาหรือตัวกรอง
-            </p>
-          </div>
+          <EmptyState
+            title="ไม่พบข้อมูลตามเงื่อนไขนี้"
+            description="ลองปรับเปลี่ยนคำค้นหาหรือตัวกรองเพื่อดูรายการอื่น"
+            className="rounded-none border-0 py-12"
+          />
         )}
       </div>
 
-      <div className="border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/30 dark:bg-neutral-900/30">
+      <div className="border-t border-slate-100 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-900/30">
         <Pagination
           currentPage={meta.page}
           totalPages={totalPages}

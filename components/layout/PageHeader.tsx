@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 export function PageHeader({
   title,
   description,
@@ -9,19 +10,22 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 border-b border-neutral-200 pb-6 mb-6">
-      <div>
-        <p className="text-[10px] tracking-[0.24em] uppercase text-neutral-500 mb-3">
-          Chawy · ERP workspace
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+    <header className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200/80 pb-4 sm:flex-row sm:items-center">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          {title}
+        </h1>
         {description && (
-          <p className="text-sm text-neutral-500 mt-2 max-w-2xl">
+          <p className="mt-1 max-w-2xl text-xs text-slate-500 sm:text-sm">
             {description}
           </p>
         )}
       </div>
-      {actions}
+      {actions && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      )}
     </header>
   );
 }

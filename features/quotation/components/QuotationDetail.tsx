@@ -23,6 +23,8 @@ import { useVatRate, splitVatInclusive } from "@/features/settings/hooks/useVatR
 import { getImageUrl } from "@/lib/utils";
 import { DocumentActions } from "@/components/common/DocumentActions";
 import { downloadBackendPdf } from "@/lib/pdfDownload";
+import { toast } from "@/stores/toastStore";
+import { getErrorMessage } from "@/lib/errors";
 
 interface QuotationDetailProps {
   quotationId: string | number;
@@ -41,8 +43,7 @@ export function QuotationDetail({ quotationId }: QuotationDetailProps) {
       setIsExporting(true);
       await downloadBackendPdf("quotations", quote.id, `Quotation-${quote.code}.pdf`);
     } catch (err) {
-      console.error("PDF export failed:", err);
-      alert(err instanceof Error ? err.message : "ดาวน์โหลด PDF ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      toast.error(getErrorMessage(err, "ดาวน์โหลด PDF ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
     } finally {
       setIsExporting(false);
     }

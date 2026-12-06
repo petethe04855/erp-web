@@ -1,4 +1,7 @@
 "use client";
+import { toast } from "@/stores/toastStore";
+import { getErrorMessage } from "@/lib/errors";
+import { ImageDropZone } from "@/components/form/ImageDropZone";
 
 import React, { useState, useEffect } from "react";
 import { FormDialog } from "@/components/form/FormDialog";
@@ -77,11 +80,11 @@ export function ReturnCompleteModal({
 
   const handleFileSelect = async (index: number, file: File) => {
     if (!"image/png,image/jpeg".split(",").includes(file.type)) {
-      alert("อนุญาตเฉพาะรูปภาพประเภท PNG หรือ JPG เท่านั้น");
+      toast.warning("อนุญาตเฉพาะรูปภาพประเภท PNG หรือ JPG เท่านั้น");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      alert("ขนาดไฟล์รูปภาพเกินกำหนด (ต้องไม่เกิน 5 MB)");
+      toast.warning("ขนาดไฟล์รูปภาพเกินกำหนด (ต้องไม่เกิน 5 MB)");
       return;
     }
     setLines((prev) =>
@@ -98,7 +101,7 @@ export function ReturnCompleteModal({
       setLines((prev) =>
         prev.map((l, i) => (i === index ? { ...l, uploading: false } : l)),
       );
-      alert(err instanceof Error ? err.message : "อัปโหลดรูปภาพไม่สำเร็จ");
+      toast.error(getErrorMessage(err, "อัปโหลดรูปภาพไม่สำเร็จ"));
     }
   };
 
@@ -199,31 +202,13 @@ export function ReturnCompleteModal({
                         <span className="text-rose-500"> * ต้องแนบอย่างน้อย 1 รูป</span>
                       )}
                   </span>
-                  <label
-                    className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md border cursor-pointer transition-colors ${
-                      line.uploading
-                        ? "opacity-50 cursor-not-allowed border-neutral-200 text-neutral-400"
-                        : "border-neutral-300 text-neutral-700 hover:bg-neutral-100"
-                    }`}
-                  >
-                    {line.uploading ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                    ) : (
-                      <ImagePlus className="h-3 w-3" />
-                    )}
-                    {line.uploading ? "กำลังอัปโหลด..." : "เพิ่มรูป"}
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg"
-                      className="hidden"
-                      disabled={line.uploading}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        if (file) void handleFileSelect(idx, file);
-                      }}
-                    />
-                  </label>
+                  <ImageDropZone
+                    variant="compact"
+                    accept="image/png,image/jpeg"
+                    isUploading={line.uploading}
+                    compactLabel="เพิ่มรูป / ลากวาง"
+                    onFile={(file) => void handleFileSelect(idx, file)}
+                  />
                 </div>
 
                 {(line.evidenceImages.length > 0 || line.newImages.length > 0) && (

@@ -1,4 +1,7 @@
 "use client";
+import { toast } from "@/stores/toastStore";
+import { confirmAction } from "@/stores/confirmStore";
+import { getErrorMessage } from "@/lib/errors";
 
 import React, { useState, useEffect, useCallback } from "react";
 import { X, Plus, Trash2, Calendar, DollarSign, Loader2, AlertCircle } from "lucide-react";
@@ -88,12 +91,19 @@ export function SKUCostHistoryModal({ isOpen, sku, skuName, onClose }: Props) {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("คุณแน่ใจหรือไม่ว่าต้องการลบรายการต้นทุนนี้?")) return;
+    const confirmed = await confirmAction({
+      title: "ลบรายการต้นทุน",
+      description: "คุณแน่ใจหรือไม่ว่าต้องการลบรายการต้นทุนนี้?",
+      confirmLabel: "ลบรายการ",
+      variant: "destructive",
+    });
+    if (!confirmed) return;
     try {
       await shopeeApi.deleteCostHistory(id);
+      toast.success("ลบรายการต้นทุนเรียบร้อยแล้ว");
       loadHistory();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete cost record");
+      toast.error(getErrorMessage(err, "ลบรายการต้นทุนไม่สำเร็จ"));
     }
   };
 

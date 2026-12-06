@@ -12,7 +12,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { useRef } from "react";
 import { settingsApi } from "../api/settingsApi";
 import { getImageUrl } from "@/lib/utils";
-import { Upload, X } from "lucide-react";
+import { ImageDropZone } from "@/components/form/ImageDropZone";
+import { X } from "lucide-react";
 
 export function Settings() {
   const { query, mutation } = useSettings();
@@ -24,9 +25,8 @@ export function Settings() {
   const canEdit = role === "owner";
   const company = draft || query.data?.company;
 
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !company) return;
+  const handleLogoUpload = async (file: File) => {
+    if (!company) return;
     try {
       setIsUploading(true);
       setUploadError("");
@@ -38,7 +38,6 @@ export function Settings() {
       setUploadError(err instanceof Error ? err.message : "อัปโหลดโลโก้ไม่สำเร็จ");
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -103,28 +102,21 @@ export function Settings() {
                 )}
 
                 {canEdit && (
-                  <div className="space-y-1">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
+                  <div className="flex-1 min-w-[220px] space-y-1">
+                    <ImageDropZone
+                      inputId="company-logo-input"
                       accept="image/png,image/jpeg,image/jpg"
-                      onChange={handleLogoUpload}
-                      className="hidden"
-                      id="company-logo-input"
+                      isUploading={isUploading}
+                      onFile={handleLogoUpload}
+                      onError={setUploadError}
+                      title={
+                        company.logoUrl
+                          ? "คลิกเปลี่ยนโลโก้ หรือลากรูปมาวางที่นี่"
+                          : "คลิกอัปโหลดโลโก้ หรือลากรูปมาวางที่นี่"
+                      }
+                      hint="รองรับ PNG, JPG ขนาดไม่เกิน 5 MB"
+                      className="p-3.5"
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={isUploading}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <Upload className="h-4 w-4 mr-1.5" />
-                      {isUploading ? "กำลังอัปโหลด…" : company.logoUrl ? "เปลี่ยนรูปโลโก้" : "อัปโหลดโลโก้"}
-                    </Button>
-                    <p className="text-[11px] text-neutral-500">
-                      รองรับ PNG, JPG ขนาดไม่เกิน 5 MB
-                    </p>
                     {uploadError && (
                       <p className="text-xs text-rose-500">{uploadError}</p>
                     )}

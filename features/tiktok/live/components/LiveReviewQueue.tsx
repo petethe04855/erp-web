@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import type { LiveSession } from "../types/live";
 import { useApproveLiveSession, useRejectLiveSession } from "../hooks/useLive";
 import { CheckCircle2, XCircle, Clock, ExternalLink, AlertTriangle } from "lucide-react";
+import { toast } from "@/stores/toastStore";
+import { getErrorMessage } from "@/lib/errors";
 
 interface LiveReviewQueueProps {
   sessions: LiveSession[];
@@ -24,8 +26,9 @@ export const LiveReviewQueue: React.FC<LiveReviewQueueProps> = ({ sessions, canR
   const handleApprove = async (id: number) => {
     try {
       await approveMutation.mutateAsync(id);
-    } catch (err: any) {
-      alert(err?.response?.data?.message || err.message || "เกิดข้อผิดพลาดในการอนุมัติ");
+      toast.success("อนุมัติรายการเรียบร้อยแล้ว");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "เกิดข้อผิดพลาดในการอนุมัติ"));
     }
   };
 
@@ -42,8 +45,8 @@ export const LiveReviewQueue: React.FC<LiveReviewQueueProps> = ({ sessions, canR
       setRejectingId(null);
       setRejectReason("");
       setErrorMsg("");
-    } catch (err: any) {
-      setErrorMsg(err?.response?.data?.message || err.message || "เกิดข้อผิดพลาดในการปฏิเสธ");
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err, "เกิดข้อผิดพลาดในการปฏิเสธ"));
     }
   };
 

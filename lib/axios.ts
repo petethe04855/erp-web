@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/authStore";
+import { getAccessToken } from "@/lib/auth";
 
 // The original ERP API exposes the same commands under /api/v1 for this client.
 const configured = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
@@ -11,10 +12,7 @@ export const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 apiClient.interceptors.request.use((config) => {
-  const token =
-    typeof window !== "undefined"
-      ? localStorage.getItem("chawy_v2_token")
-      : null;
+  const token = getAccessToken();
   if (token) config.headers.Authorization = "Bearer " + token;
   return config;
 });

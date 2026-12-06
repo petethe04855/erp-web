@@ -13,6 +13,7 @@ import { ROLE_CONFIG } from "@/features/users/types/user";
 import { useRolePermissions } from "../hooks/useRolePermissions";
 import type { ConfigurableRole } from "../types/permission";
 import { AccessDenied } from "./AccessDenied";
+import { confirmAction } from "@/stores/confirmStore";
 import { RoleList } from "./RoleList";
 import { PermissionMatrixTable } from "./PermissionMatrixTable";
 
@@ -38,13 +39,17 @@ function RolePermissionsEditor() {
   const rp = useRolePermissions();
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const handleSelectRole = (role: ConfigurableRole) => {
+  const handleSelectRole = async (role: ConfigurableRole) => {
     if (role === rp.role) return;
-    if (
-      rp.isDirty &&
-      !window.confirm("มีการเปลี่ยนแปลงที่ยังไม่บันทึก ต้องการทิ้งการเปลี่ยนแปลงหรือไม่?")
-    )
-      return;
+    if (rp.isDirty) {
+      const confirmed = await confirmAction({
+        title: "ทิ้งการเปลี่ยนแปลงที่ยังไม่บันทึก",
+        description: "มีการเปลี่ยนแปลงสิทธิ์ที่ยังไม่บันทึก ต้องการทิ้งการเปลี่ยนแปลงและเปลี่ยน Role หรือไม่?",
+        confirmLabel: "ทิ้งการเปลี่ยนแปลง",
+        variant: "destructive",
+      });
+      if (!confirmed) return;
+    }
     rp.discard();
     setNotice(null);
     rp.selectRole(role);
