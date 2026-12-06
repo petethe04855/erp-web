@@ -13,11 +13,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ci-gate:
+    name: Pre-Deploy CI Gate
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
   deploy:
+    name: Build, Deploy & Verify Web
+    needs: [ci-gate]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
@@ -27,26 +35,58 @@ jobs:
           set -eu
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
-          if ! ssh-keygen -y -P '' -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
+          python3 - <<'EOF'
+          import os, sys
+          k = os.environ.get("SSH_KEY", "").strip()
+          if not k:
+              sys.stderr.write("::error::VPS_SSH_PRIVATE_KEY secret is empty.\n")
+              sys.exit(1)
+          if "\\n" in k and "\n" not in k:
+              k = k.replace("\\n", "\n")
+          k = k.replace("\r\n", "\n").replace("\r", "\n").strip()
+          if not k.startswith("-----BEGIN"):
+              sys.stderr.write("::error::VPS_SSH_PRIVATE_KEY must start with '-----BEGIN'. You may have pasted the public key (.pub) instead of the private key!\n")
+              sys.exit(1)
+          for path in ["~/.ssh/id_ed25519"]:
+              p = os.path.expanduser(path)
+              with open(p, "w", encoding="utf-8") as f:
+                  f.write(k + "\n")
+              os.chmod(p, 0o600)
+          EOF
+          if ! ssh-keygen -y -P "" -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
             echo "::error::VPS_SSH_PRIVATE_KEY is invalid or requires a passphrase."
             exit 1
           fi
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
           if ! ssh-keygen -F "$VPS_HOST" -f ~/.ssh/known_hosts >/dev/null; then
             echo "::error::VPS_SSH_KNOWN_HOSTS has no entry matching VPS_HOST."
             exit 1
           fi
-      - name: Build and transfer image
+
+      - name: Build Docker image
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://srv1609370.hstgr.cloud' }}
+        run: docker build --build-arg "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL" -t "erp-web:$GITHUB_SHA" .
+
+      - name: Scan Docker image (Trivy)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: erp-web:${GITHUB_SHA}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL
+
+      - name: Transfer image to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           set -euo pipefail
           ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" true
-          docker build --build-arg "NEXT_PUBLIC_API_URL=https://srv1609370.hstgr.cloud" -t "erp-web:$GITHUB_SHA" .
           docker save "erp-web:$GITHUB_SHA" | ssh -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" docker load
+
       - name: Deploy and check web
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -82,12 +122,54 @@ jobs:
           if [ "$had_previous" = 1 ]; then docker rename erp-web-previous erp-web; docker start erp-web >/dev/null; fi
           exit 1
           SCRIPT
+
+      - name: Cleanup old Docker images
+        if: success()
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" bash -s <<'SCRIPT'
+          current_img=$(docker inspect --format '{{.Image}}' erp-web 2>/dev/null || true)
+          docker images 'erp-web' --format '{{.Repository}}:{{.Tag}} {{.ID}}' \
+            | tail -n +3 \
+            | while read -r tag id; do
+                if [ -n "$id" ] && [ "$id" != "${current_img#sha256:}" ] && [ "sha256:$id" != "$current_img" ]; then
+                  docker rmi "$tag" >/dev/null 2>&1 || true
+                fi
+              done
+          docker image prune -f >/dev/null 2>&1 || true
+          SCRIPT
+
+      - name: Check current Web status
+        if: always()
+        id: web-status
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          status=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" bash -s <<'SCRIPT'
+          if ! docker inspect erp-web >/dev/null 2>&1; then
+            echo 'ยังไม่มี container Web'
+          elif [ "$(docker inspect --format '{{.State.Status}}' erp-web)" != running ]; then
+            echo 'Web หยุดทำงานหรือกำลังเริ่มใหม่'
+          elif curl -fsS --max-time 10 http://127.0.0.1:8082/ >/dev/null 2>&1; then
+            echo 'Web ทำงานอยู่ และ health check ผ่าน'
+          else
+            echo 'Container Web ทำงานอยู่ แต่ health check ไม่ผ่าน'
+          fi
+          SCRIPT
+          ) || status='ตรวจสถานะ Web ไม่ได้ เพราะเชื่อมต่อ VPS ไม่สำเร็จ'
+          echo "$status"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
       - name: Notify Discord
         if: always()
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
+          WEB_STATUS: ${{ steps.web-status.outputs.status }}
         run: |
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then echo 'Discord webhook is not configured.'; exit 0; fi
-          python3 -c 'import json, os; print(json.dumps({"content": "ERP Web deploy: " + os.environ["JOB_STATUS"] + "\nCommit: " + os.environ["GITHUB_SHA"][:12] + "\n" + os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"], "allowed_mentions": {"parse": []}}))' > "$RUNNER_TEMP/discord.json"
+          python3 -c 'import json, os; print(json.dumps({"content": "ERP Web deploy: " + os.environ["JOB_STATUS"] + "\n" + os.environ["WEB_STATUS"] + "\nCommit: " + os.environ["GITHUB_SHA"][:12] + "\n" + os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"], "allowed_mentions": {"parse": []}}))' > "$RUNNER_TEMP/discord.json"
           curl -fsS --retry 3 -H 'Content-Type: application/json' --data-binary @"$RUNNER_TEMP/discord.json" "$DISCORD_WEBHOOK_URL" >/dev/null
