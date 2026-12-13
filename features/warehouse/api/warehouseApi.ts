@@ -33,7 +33,7 @@ export function normalizeChannel(channel?: string, orderRef?: string): string {
 
 const issue = (r: IssueRecord): GoodsIssueRecord => ({
   id: r.id,
-  issueNumber: r.code,
+  issueNumber: (r.code || "").replaceAll("/", "-"),
   sku: r.sku,
   orderNumber: r.orderRef,
   reason: r.reason,
