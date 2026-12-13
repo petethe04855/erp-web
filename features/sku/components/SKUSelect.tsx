@@ -1,13 +1,24 @@
 "use client";
 
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSKUListQuery } from "@/features/sku/queries/skuQueries";
 import { useStockBySKU } from "@/features/inventory/queries/useStockBySKU";
 import { useInventoryFormulasQuery } from "@/features/inventory/queries/inventoryQueries";
 import type { SKU } from "@/features/sku/types/sku";
 import type { InventoryFormula } from "@/features/inventory/types/formula";
 import { Select } from "@/components/ui/select";
-import { Package, AlertCircle, Loader2, Boxes } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import {
+  Package,
+  AlertCircle,
+  Loader2,
+  Boxes,
+  Search,
+  ChevronDown,
+  Check,
+  X,
+} from "lucide-react";
 
 export interface SKUSelectProps {
   value: string;
@@ -19,6 +30,19 @@ export interface SKUSelectProps {
   excludeBundle?: boolean;
   includeFormulas?: boolean;
   inventoryOnly?: boolean;
+  searchable?: boolean;
+  placeholder?: string;
+}
+
+interface SearchableOption {
+  key: string;
+  value: string;
+  code: string;
+  name: string;
+  category?: string;
+  priceFormatted: string;
+  stockLabel: string;
+  isFormula: boolean;
 }
 
 export function SKUSelect({
@@ -31,7 +55,14 @@ export function SKUSelect({
   excludeBundle = false,
   includeFormulas = false,
   inventoryOnly = false,
+  searchable = false,
+  placeholder,
 }: SKUSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   // Fetch active SKUs without 100 limit (limit: 500 covers complete product catalogue)
   const { data, isLoading, isError } = useSKUListQuery({
     limit: 500,
@@ -140,31 +171,185 @@ export function SKUSelect({
     [selectedSku, stockMap],
   );
 
+  const selectByCode = useCallback(
+    (nextSku: string) => {
+      const foundSku = skuList.find((item) => item.sku === nextSku);
+      if (foundSku) {
+        const augmented = getAugmentedSku(foundSku);
+        onChange(nextSku, augmented);
+        return;
+      }
+
+      if (shouldLoadFormulas) {
+        const foundFormula = formulaList.find((f) => f.code === nextSku);
+        if (foundFormula) {
+          onChange(nextSku, formulaToSku(foundFormula));
+          return;
+        }
+      }
+
+      onChange(nextSku, undefined);
+    },
+    [skuList, formulaList, shouldLoadFormulas, formulaToSku, onChange, stockMap],
+  );
+
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const nextSku = e.target.value;
-    const foundSku = skuList.find((item) => item.sku === nextSku);
-    if (foundSku) {
-      const augmented = getAugmentedSku(foundSku);
-      onChange(nextSku, augmented);
-      return;
+    selectByCode(e.target.value);
+  };
+
+  const searchableOptions = useMemo<SearchableOption[]>(() => {
+    if (!searchable) return [];
+
+    const options: SearchableOption[] = [];
+
+    for (const item of skuList) {
+      const priceFormatted = Number(item.price || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+      });
+      const code = item.sku?.toUpperCase()?.trim();
+      const inv = code ? stockMap.get(code) : undefined;
+      const stockLabel =
+        inv !== undefined
+          ? `พร้อมส่ง ${inv.available}`
+          : item.availableStock !== undefined
+            ? `พร้อมส่ง ${item.availableStock}`
+            : "";
+
+      options.push({
+        key: `sku-${item.id}`,
+        value: item.sku,
+        code: item.sku,
+        name: item.name,
+        category: item.category,
+        priceFormatted,
+        stockLabel,
+        isFormula: false,
+      });
     }
 
     if (shouldLoadFormulas) {
-      const foundFormula = formulaList.find((f) => f.code === nextSku);
-      if (foundFormula) {
-        onChange(nextSku, formulaToSku(foundFormula));
-        return;
+      for (const item of formulaList) {
+        const availSets = item.availableSets ?? 0;
+        const priceFormatted = getFormulaPrice(item).toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+        });
+        options.push({
+          key: `formula-${item.id || item.code}`,
+          value: item.code,
+          code: item.code,
+          name: item.name,
+          category: "ชุดสินค้า Inventory",
+          priceFormatted,
+          stockLabel: `พร้อมส่ง ${availSets} ชุด`,
+          isFormula: true,
+        });
       }
     }
 
-    onChange(nextSku, undefined);
+    return options;
+  }, [searchable, skuList, formulaList, shouldLoadFormulas, stockMap, getFormulaPrice]);
+
+  const filteredOptions = useMemo(() => {
+    if (!searchable) return [];
+    const tokens = searchTerm.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return searchableOptions;
+    return searchableOptions.filter((opt) => {
+      const haystack = `${opt.code} ${opt.name} ${opt.category || ""}`.toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    });
+  }, [searchable, searchableOptions, searchTerm]);
+
+  useEffect(() => {
+    if (!searchable) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+        setSearchTerm("");
+        setHighlightedIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [searchable]);
+
+  const selectedDisplayLabel = useMemo(() => {
+    if (!value) return "";
+    if (selectedSku) {
+      return `${selectedSku.sku} · ${selectedSku.name}`;
+    }
+    return value;
+  }, [value, selectedSku]);
+
+  const defaultPlaceholder =
+    placeholder ||
+    (inventoryOnly
+      ? "พิมพ์ค้นหารหัสหรือชื่อชุดสินค้า Inventory..."
+      : "พิมพ์ค้นหารหัส SKU หรือชื่อสินค้า...");
+
+  const handleSelectOption = (opt: SearchableOption) => {
+    selectByCode(opt.value);
+    setOpen(false);
+    setSearchTerm("");
+    setHighlightedIndex(-1);
+  };
+
+  const handleClearSearchable = () => {
+    onChange("", undefined);
+    setSearchTerm("");
+    setHighlightedIndex(-1);
+    setOpen(true);
+    inputRef.current?.focus();
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setHighlightedIndex(0);
+      } else if (filteredOptions.length > 0) {
+        setHighlightedIndex((prev) =>
+          prev < filteredOptions.length - 1 ? prev + 1 : 0,
+        );
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (open && filteredOptions.length > 0) {
+        setHighlightedIndex((prev) =>
+          prev > 0 ? prev - 1 : filteredOptions.length - 1,
+        );
+      }
+    } else if (e.key === "Enter") {
+      if (open) {
+        e.preventDefault();
+        const target =
+          highlightedIndex >= 0 && highlightedIndex < filteredOptions.length
+            ? filteredOptions[highlightedIndex]
+            : filteredOptions.length === 1
+              ? filteredOptions[0]
+              : undefined;
+        if (target) {
+          handleSelectOption(target);
+        }
+      }
+    } else if (e.key === "Escape") {
+      if (open) {
+        e.preventDefault();
+        setOpen(false);
+        setSearchTerm("");
+        setHighlightedIndex(-1);
+      }
+    }
   };
 
   const isCurrentLoading = inventoryOnly ? formulasLoading : isLoading;
   const isCurrentError = inventoryOnly ? false : isError;
 
   return (
-    <div className={className}>
+    <div ref={containerRef} className={className}>
       <label className="block text-xs font-semibold text-neutral-700 mb-1">
         {inventoryOnly ? "สินค้า Inventory" : "สินค้า SKU"}{" "}
         <span className="text-rose-500">*</span>
@@ -182,6 +367,147 @@ export function SKUSelect({
           <div className="flex h-9 w-full items-center rounded-md border border-rose-200 bg-rose-50 px-3 text-xs text-rose-600">
             <AlertCircle className="mr-2 h-3.5 w-3.5" />
             ไม่สามารถโหลดรายการ SKU ได้
+          </div>
+        ) : searchable ? (
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+            <Input
+              ref={inputRef}
+              type="text"
+              role="combobox"
+              aria-expanded={open}
+              aria-autocomplete="list"
+              aria-label={inventoryOnly ? "ค้นหาสินค้า Inventory" : "ค้นหาสินค้า SKU"}
+              value={open ? searchTerm : selectedDisplayLabel}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setHighlightedIndex(0);
+                if (!open) setOpen(true);
+              }}
+              onFocus={() => {
+                if (!disabled) {
+                  setOpen(true);
+                  setSearchTerm("");
+                  setHighlightedIndex(-1);
+                }
+              }}
+              onKeyDown={handleSearchKeyDown}
+              disabled={disabled}
+              placeholder={
+                open && selectedDisplayLabel
+                  ? selectedDisplayLabel
+                  : defaultPlaceholder
+              }
+              className="pl-8 pr-14 text-xs bg-white"
+            />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {(value || searchTerm) && !disabled && (
+                <button
+                  type="button"
+                  aria-label="ล้างค่าที่เลือก"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleClearSearchable}
+                  className="text-neutral-400 hover:text-neutral-600 p-0.5 rounded-full"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="เปิดหรือปิดรายการ SKU"
+                disabled={disabled}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  if (open) {
+                    setOpen(false);
+                    setSearchTerm("");
+                    setHighlightedIndex(-1);
+                  } else {
+                    setOpen(true);
+                    setSearchTerm("");
+                    setHighlightedIndex(-1);
+                    inputRef.current?.focus();
+                  }
+                }}
+                className="text-neutral-400 hover:text-neutral-600 p-0.5 rounded"
+              >
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 transition-transform",
+                    open && "rotate-180",
+                  )}
+                />
+              </button>
+            </div>
+
+            {open && (
+              <div
+                role="listbox"
+                className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-neutral-200 bg-white p-1 text-xs shadow-lg dark:border-neutral-800 dark:bg-neutral-900"
+              >
+                {filteredOptions.length === 0 ? (
+                  <div className="p-3 text-center text-neutral-400">
+                    {searchTerm.trim()
+                      ? `ไม่พบสินค้าที่ตรงกับ "${searchTerm.trim()}"`
+                      : "ไม่มีรายการสินค้า"}
+                  </div>
+                ) : (
+                  filteredOptions.map((opt, index) => {
+                    const isSelected = opt.value === value;
+                    const isHighlighted = index === highlightedIndex;
+
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onMouseEnter={() => setHighlightedIndex(index)}
+                        onClick={() => handleSelectOption(opt)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-2 rounded px-2.5 py-2 text-left transition-colors",
+                          isSelected
+                            ? "bg-neutral-100 font-medium text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
+                            : isHighlighted
+                              ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
+                              : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800",
+                        )}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 truncate">
+                            {opt.isFormula ? (
+                              <span className="shrink-0 rounded bg-purple-50 px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 border border-purple-200">
+                                ชุด Inventory
+                              </span>
+                            ) : null}
+                            <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                              {opt.code}
+                            </span>
+                            <span className="truncate text-neutral-600 dark:text-neutral-400">
+                              · {opt.name}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2 text-[11px]">
+                          <span className="text-neutral-600 dark:text-neutral-400">
+                            ฿{opt.priceFormatted}
+                          </span>
+                          {opt.stockLabel ? (
+                            <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                              {opt.stockLabel}
+                            </span>
+                          ) : null}
+                          {isSelected && (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            )}
           </div>
         ) : (
           <Select

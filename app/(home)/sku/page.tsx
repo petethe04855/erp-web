@@ -105,17 +105,6 @@ export default function SKUPage() {
           onReset={resetFilters}
         >
           <div className="flex items-center gap-2">
-            <Link
-              href="/booth"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-9 whitespace-nowrap text-xs gap-1.5",
-              )}
-              title="ไปหน้า Booth"
-            >
-              <Store className="h-3.5 w-3.5 text-neutral-500" />
-              Booth
-            </Link>
             <Button
               type="button"
               variant="outline"

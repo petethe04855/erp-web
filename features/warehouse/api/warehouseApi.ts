@@ -7,6 +7,7 @@ import type {
   GoodsIssueQueryParams,
   CreateGoodsReceiveDTO,
   CreateGoodsIssueDTO,
+  VoidGoodsIssueDTO,
 } from "../types/warehouse";
 const receipt = (r: ReceiptRecord): GoodsReceiveRecord => ({
   id: r.id,
@@ -32,12 +33,15 @@ export function normalizeChannel(channel?: string, orderRef?: string): string {
 
 const issue = (r: IssueRecord): GoodsIssueRecord => ({
   id: r.id,
-  issueNumber: r.code,
+  issueNumber: (r.code || "").replaceAll("/", "-"),
+  sku: r.sku,
   orderNumber: r.orderRef,
   reason: r.reason,
   warehouse: normalizeChannel(r.channel, r.orderRef),
   issuedDate: r.date,
   totalItems: r.qty,
+  status: r.status || "ACTIVE",
+  canVoid: Boolean(r.canVoid),
 });
 export const warehouseApi = {
   getGoodsReceives: (params?: GoodsReceiveQueryParams) =>
@@ -85,5 +89,10 @@ export const warehouseApi = {
       orderRef: dto.orderNumber,
     });
     return { ...res, data: issue(res.data) };
+  },
+  voidGoodsIssue: async (dto: VoidGoodsIssueDTO) => {
+    return writeRecord(`/goods-issues/${dto.id}/void`, {
+      reason: dto.reason,
+    });
   },
 };

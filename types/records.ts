@@ -112,4 +112,6 @@ export interface IssueRecord {
   date: string;
   channel: string;
   orderRef: string;
+  status?: string;
+  canVoid?: boolean;
 }

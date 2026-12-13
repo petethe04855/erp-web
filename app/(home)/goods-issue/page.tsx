@@ -1,17 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import React, { useState } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Plus, Store } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useGoodsIssue } from "@/features/warehouse/hooks/useGoodsIssue";
 import { GoodsIssueSearch } from "@/features/warehouse/components/GoodsIssueSearch";
 import { GoodsIssueTable } from "@/features/warehouse/components/GoodsIssueTable";
 import { GoodsIssueForm } from "@/features/warehouse/components/GoodsIssueForm";
+import { GoodsIssueVoidDialog } from "@/features/warehouse/components/GoodsIssueVoidDialog";
+import type { GoodsIssueRecord } from "@/features/warehouse/types/warehouse";
 
 export default function GoodsIssuePage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [voidTarget, setVoidTarget] = useState<GoodsIssueRecord | null>(null);
 
   const {
     issues,
@@ -26,6 +31,8 @@ export default function GoodsIssuePage() {
     refetch,
     createIssue,
     isCreating,
+    voidIssue,
+    isVoiding,
   } = useGoodsIssue();
 
   return (
@@ -42,10 +49,27 @@ export default function GoodsIssuePage() {
           onReasonChange={handleReasonChange}
           onReset={resetFilters}
           actions={
-            <Button size="sm" onClick={() => setIsFormOpen(true)} className="h-9 whitespace-nowrap">
-              <Plus className="mr-1.5 h-3.5 w-3.5" />
-              New Goods Issue
-            </Button>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/booth"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "h-9 whitespace-nowrap text-xs gap-1.5",
+                )}
+                title="ไปหน้า Booth"
+              >
+                <Store className="h-3.5 w-3.5 text-neutral-500" />
+                Booth
+              </Link>
+              <Button
+                size="sm"
+                onClick={() => setIsFormOpen(true)}
+                className="h-9 whitespace-nowrap"
+              >
+                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                New Goods Issue
+              </Button>
+            </div>
           }
         />
 
@@ -56,6 +80,7 @@ export default function GoodsIssuePage() {
           isError={isError}
           onPageChange={handlePageChange}
           onRetry={refetch}
+          onVoid={setVoidTarget}
         />
       </div>
 
@@ -64,6 +89,15 @@ export default function GoodsIssuePage() {
         onOpenChange={setIsFormOpen}
         onSubmit={createIssue}
         isSubmitting={isCreating}
+      />
+
+      <GoodsIssueVoidDialog
+        issue={voidTarget}
+        onOpenChange={(open) => {
+          if (!open) setVoidTarget(null);
+        }}
+        onConfirm={voidIssue}
+        isSubmitting={isVoiding}
       />
     </PageContainer>
   );

@@ -294,6 +294,83 @@ describe("SKUSelect with Inventory Stock", () => {
     expect(screen.getByText(/^฿0\.00$/)).toBeDefined();
     expect(screen.getByText(/คำนวณจากราคาวัตถุดิบ/)).toBeDefined();
   });
+
+  it("filters and selects SKUs by typing when searchable is enabled", () => {
+    vi.spyOn(skuQueries, "useSKUListQuery").mockReturnValue({
+      data: {
+        data: [
+          {
+            id: 1,
+            sku: "FD-TN-80-01",
+            name: "อาหารแมวรสทูน่า 80g",
+            category: "Cat Food",
+            price: 35,
+            cost: 18,
+            isBundle: false,
+            status: "active",
+          },
+          {
+            id: 2,
+            sku: "FD-CK-80-01",
+            name: "อาหารแมวรสไก่ 80g",
+            category: "Cat Food",
+            price: 32,
+            cost: 15,
+            isBundle: false,
+            status: "active",
+          },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+    } as any);
+
+    const stockMap = new Map();
+    stockMap.set("FD-CK-80-01", {
+      available: 40,
+      reserved: 5,
+      onHand: 45,
+      warehouseCount: 1,
+    });
+
+    vi.spyOn(stockQueries, "useStockBySKU").mockReturnValue({
+      stockMap,
+      getStockForSKU: (code: string) => stockMap.get(code.toUpperCase().trim()),
+      data: [],
+      isLoading: false,
+      isError: false,
+    } as any);
+
+    vi.spyOn(inventoryQueries, "useInventoryFormulasQuery").mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+    } as any);
+
+    const onChange = vi.fn();
+    const qc = new QueryClient();
+
+    render(
+      <QueryClientProvider client={qc}>
+        <SKUSelect value="" onChange={onChange} searchable={true} />
+      </QueryClientProvider>
+    );
+
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "รสไก่" } });
+
+    expect(screen.queryByText("FD-TN-80-01")).toBeNull();
+    expect(screen.getByText("FD-CK-80-01")).toBeDefined();
+    expect(screen.getByText("พร้อมส่ง 40")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("option"));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const [selectedCode, augmentedData] = onChange.mock.calls[0];
+    expect(selectedCode).toBe("FD-CK-80-01");
+    expect(augmentedData.availableStock).toBe(40);
+  });
 });
 
 
