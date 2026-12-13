@@ -60,6 +60,7 @@ export function GoodsIssueForm(props: Props) {
         onChange={(val) => setSku(val)}
         showDetails={true}
         excludeBundle={true}
+        searchable={true}
       />
       <label className="block text-xs font-medium">
         จำนวนเบิก
