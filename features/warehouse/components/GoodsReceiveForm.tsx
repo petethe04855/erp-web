@@ -159,6 +159,7 @@ export function GoodsReceiveForm(props: Props) {
         onChange={handleSKUChange}
         showDetails={true}
         excludeBundle={true}
+        searchable={true}
       />
       <label className="block text-xs font-medium">
         จำนวนรับ
