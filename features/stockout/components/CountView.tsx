@@ -25,16 +25,35 @@ export function displayBoxes(summary: StockOutSummary | undefined, pending: Reco
 
 interface Props {
   boxes: DisplayBox[];
-  onSave: (lines: { skuId: number; qty: number }[], label: string) => void | Promise<void>;
+  onSave: (lines: { skuId: number; qty: number }[], label: string, reason?: string) => void | Promise<void>;
   failed: QueuedBatch[];
   onDiscard: (clientId: string) => void;
   isSaving?: boolean;
+  showReason?: boolean;
+  reasonPlaceholder?: string;
+  enforceStock?: boolean;
+  onStockAlert?: (message: string) => void;
 }
 
-function Tile({ box, qty, onAdd, onSub }: { box: DisplayBox; qty: number; onAdd: () => void; onSub: () => void }) {
+function Tile({
+  box,
+  qty,
+  outOfStock,
+  onAdd,
+  onSub,
+}: {
+  box: DisplayBox;
+  qty: number;
+  outOfStock: boolean;
+  onAdd: () => void;
+  onSub: () => void;
+}) {
   const flavor = box.kind === "flavor";
   return (
-    <div className={`${s.tile} ${flavor ? s.tileFlavor : s.tileItem}`} style={flavor ? { background: box.color } : undefined}>
+    <div
+      className={`${s.tile} ${flavor ? s.tileFlavor : s.tileItem} ${outOfStock && qty === 0 ? s.tileOut : ""}`}
+      style={flavor ? { background: box.color } : undefined}
+    >
       <button type="button" className={s.tileTap} onClick={onAdd} disabled={box.missing} aria-label={`เพิ่ม ${box.name} (รอบนี้ ${qty})`}>
         <span className={s.tileHead}>
           {/* eslint-disable-next-line @next/next/no-img-element -- uploaded box photos come from the ERP upload host */}
@@ -44,13 +63,21 @@ function Tile({ box, qty, onAdd, onSub }: { box: DisplayBox; qty: number; onAdd:
         <span className={s.fig}>ออกวันนี้ {box.outShown}</span>
         <span className={s.fig}>
           คงเหลือ{" "}
-          {box.lowShown ? <span className={s.lowPill}>{box.onHandShown} ใกล้หมด</span> : box.onHandShown}
+          {outOfStock ? (
+            <span className={s.outPill}>0 สินค้าหมด</span>
+          ) : box.lowShown ? (
+            <span className={s.lowPill}>{box.onHandShown} ใกล้หมด</span>
+          ) : (
+            box.onHandShown
+          )}
           {box.missing && <span className={s.missingPill}>ไม่พบ SKU</span>}
         </span>
       </button>
       <div className={s.tileFoot}>
         <button type="button" className={s.minus} aria-disabled={qty ? undefined : true} aria-label={`ลด ${box.name}`} onClick={onSub}>−</button>
-        <button type="button" className={s.tapPlus} onClick={onAdd} tabIndex={-1} aria-hidden="true">แตะ +1</button>
+        <button type="button" className={s.tapPlus} onClick={onAdd} tabIndex={-1} aria-hidden="true">
+          {outOfStock ? "สินค้าหมด" : "แตะ +1"}
+        </button>
         <button type="button" className={s.qty} onClick={onAdd} aria-label={`เพิ่ม ${box.name} (รอบนี้ ${qty})`}>{qty}</button>
       </div>
     </div>
@@ -58,8 +85,19 @@ function Tile({ box, qty, onAdd, onSub }: { box: DisplayBox; qty: number; onAdd:
 }
 
 /** The "นับออก" screen: tap what you pick, then save the round. */
-export function CountView({ boxes, onSave, failed, onDiscard, isSaving }: Props) {
+export function CountView({
+  boxes,
+  onSave,
+  failed,
+  onDiscard,
+  isSaving,
+  showReason = false,
+  reasonPlaceholder = "เช่น ออกบูธ, แจกตัวอย่าง",
+  enforceStock = false,
+  onStockAlert,
+}: Props) {
   const [round, setRound] = useState<Round>({});
+  const [reason, setReason] = useState("");
   const adjust = (id: number, delta: number) =>
     setRound((r) => {
       const n = Math.max(0, (r[id] ?? 0) + delta);
@@ -67,6 +105,21 @@ export function CountView({ boxes, onSave, failed, onDiscard, isSaving }: Props)
       if (!n) delete out[id];
       return out;
     });
+  const handleAdd = (box: DisplayBox) => {
+    if (box.missing) return;
+    if (enforceStock) {
+      const currentQty = round[box.skuId] ?? 0;
+      if (box.onHandShown <= 0) {
+        onStockAlert?.(`สินค้า "${box.name}" หมด (คงเหลือ 0)`);
+        return;
+      }
+      if (currentQty >= box.onHandShown) {
+        onStockAlert?.(`สินค้า "${box.name}" คงเหลือ ${box.onHandShown} ${box.unit || "ชิ้น"} ไม่พอเบิกเพิ่ม`);
+        return;
+      }
+    }
+    adjust(box.skuId, 1);
+  };
   const lines = useMemo(
     () => boxes.filter((x) => (round[x.skuId] ?? 0) > 0).map((x) => ({ box: x, qty: round[x.skuId] })),
     [boxes, round],
@@ -80,8 +133,13 @@ export function CountView({ boxes, onSave, failed, onDiscard, isSaving }: Props)
 
   const save = async () => {
     if (!total || isSaving) return;
-    await onSave(lines.map((l) => ({ skuId: l.box.skuId, qty: l.qty })), label);
+    await onSave(
+      lines.map((l) => ({ skuId: l.box.skuId, qty: l.qty })),
+      label,
+      showReason ? reason.trim() : undefined,
+    );
     setRound({});
+    setReason("");
   };
 
   return (
@@ -100,7 +158,14 @@ export function CountView({ boxes, onSave, failed, onDiscard, isSaving }: Props)
       <section className={s.countGrid}>
         <div className={s.tiles}>
           {boxes.map((x) => (
-            <Tile key={x.skuId} box={x} qty={round[x.skuId] ?? 0} onAdd={() => !x.missing && adjust(x.skuId, 1)} onSub={() => adjust(x.skuId, -1)} />
+            <Tile
+              key={x.skuId}
+              box={x}
+              qty={round[x.skuId] ?? 0}
+              outOfStock={enforceStock && x.onHandShown <= 0}
+              onAdd={() => handleAdd(x)}
+              onSub={() => adjust(x.skuId, -1)}
+            />
           ))}
         </div>
         <aside className={s.round} aria-label="รอบนี้">
@@ -113,6 +178,19 @@ export function CountView({ boxes, onSave, failed, onDiscard, isSaving }: Props)
                 <div key={l.box.skuId} className={s.roundLine}><span>{l.box.name}</span><span>{l.qty} {l.box.unit}</span></div>
               ))}
             </div>
+          )}
+          {showReason && (
+            <label className={s.roundReason}>
+              <span className={s.roundReasonLabel}>เหตุผลการเบิก</span>
+              <textarea
+                rows={3}
+                className={s.roundReasonInput}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder={reasonPlaceholder}
+                disabled={isSaving}
+              />
+            </label>
           )}
           <button type="button" className={s.saveBtn} disabled={total === 0 || isSaving} onClick={save}>
             {isSaving ? "กำลังบันทึก…" : `บันทึกออก${total ? ` · ${total} รายการ` : ""}`}

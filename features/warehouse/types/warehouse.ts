@@ -9,11 +9,19 @@ export interface GoodsReceiveRecord {
 export interface GoodsIssueRecord {
   id: number;
   issueNumber: string;
+  sku?: string;
   orderNumber?: string;
   reason: string;
   warehouse: string;
   issuedDate: string;
   totalItems: number;
+  status?: "ACTIVE" | "VOIDED" | string;
+  canVoid?: boolean;
+}
+
+export interface VoidGoodsIssueDTO {
+  id: number;
+  reason: string;
 }
 
 export interface GoodsReceiveQueryParams {

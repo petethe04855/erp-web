@@ -4,7 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/authStore";
-import { useBoothCatalogQuery, useBoothSalesQuery, useVoidBoothSaleMutation } from "../queries/boothQueries";
+import {
+  useBoothCatalogQuery,
+  useBoothSalesQuery,
+  useVoidBoothSaleMutation,
+} from "../queries/boothQueries";
 import { useBoothSell } from "../hooks/useBoothSell";
 import { baht } from "../lib/pricing";
 import type { BoothSale } from "../types/booth";
@@ -17,7 +21,12 @@ import s from "./booth.module.css";
 type Tab = "sell" | "summary" | "settings";
 
 const bangkokToday = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 
 /** The booth sell screen: sell, today's summary and (owner) settings. */
 export function BoothPos() {
@@ -44,19 +53,32 @@ export function BoothPos() {
   const voidSale = async (sale: BoothSale) => {
     try {
       await voidM.mutateAsync({ id: sale.id });
-      fb.show({ tone: "info", message: `ยกเลิกบิล ${sale.saleNo} แล้ว คืนสต็อกเข้า Inventory` });
+      fb.show({
+        tone: "info",
+        message: `ยกเลิกบิล ${sale.saleNo} แล้ว คืนสต็อกเข้า Inventory`,
+      });
     } catch (e) {
-      fb.show({ tone: "error", message: e instanceof Error ? e.message : "ยกเลิกบิลไม่สำเร็จ" });
+      fb.show({
+        tone: "error",
+        message: e instanceof Error ? e.message : "ยกเลิกบิลไม่สำเร็จ",
+      });
     }
   };
   const askVoid = (sale: BoothSale) =>
-    fb.ask(`ยกเลิกบิล ${sale.saleNo} ยอด ${baht(sale.total)} ? ของจะคืนเข้าสต็อก`, () => voidSale(sale), "ยกเลิกบิล");
+    fb.ask(
+      `ยกเลิกบิล ${sale.saleNo} ยอด ${baht(sale.total)} ? ของจะคืนเข้าสต็อก`,
+      () => voidSale(sale),
+      "ยกเลิกบิล",
+    );
 
   const onSell = async () => {
     try {
       const sale = await sell.sell();
       if (!sale) return;
-      const change = sale.paymentMethod === "cash" && sale.change > 0 ? ` · ทอน ${baht(sale.change)}` : "";
+      const change =
+        sale.paymentMethod === "cash" && sale.change > 0
+          ? ` · ทอน ${baht(sale.change)}`
+          : "";
       fb.show({
         tone: "ok",
         message: `บันทึกบิลแล้ว ${baht(sale.total)}${change}`,
@@ -64,11 +86,16 @@ export function BoothPos() {
       });
     } catch (e) {
       catalogQ.refetch();
-      fb.show({ tone: "error", message: e instanceof Error ? e.message : "บันทึกบิลไม่สำเร็จ" });
+      fb.show({
+        tone: "error",
+        message: e instanceof Error ? e.message : "บันทึกบิลไม่สำเร็จ",
+      });
     }
   };
 
-  const liveToday = (todaySales.data ?? []).filter((b) => b.status !== "voided");
+  const liveToday = (todaySales.data ?? []).filter(
+    (b) => b.status !== "voided",
+  );
   const lastSale = liveToday[liveToday.length - 1];
 
   const status = catalogQ.isError
@@ -89,8 +116,17 @@ export function BoothPos() {
   } else if (!catalogQ.data) {
     body = (
       <div className={`${s.panel} ${s.errorBox}`}>
-        โหลดสินค้าบูธไม่ได้: {catalogQ.error instanceof Error ? catalogQ.error.message : "ไม่ทราบสาเหตุ"}{" "}
-        <button type="button" className={s.smallBtn} onClick={() => catalogQ.refetch()}>ลองใหม่</button>
+        โหลดสินค้าบูธไม่ได้:{" "}
+        {catalogQ.error instanceof Error
+          ? catalogQ.error.message
+          : "ไม่ทราบสาเหตุ"}{" "}
+        <button
+          type="button"
+          className={s.smallBtn}
+          onClick={() => catalogQ.refetch()}
+        >
+          ลองใหม่
+        </button>
       </div>
     );
   } else if (tab === "summary") {
@@ -122,7 +158,14 @@ export function BoothPos() {
         sell={sell}
         onSell={onSell}
         canUndoLast={!!lastSale && !voidM.isPending}
-        onUndoLast={() => lastSale && fb.ask(`ยกเลิกบิลล่าสุด ${lastSale.saleNo} ยอด ${baht(lastSale.total)} ?`, () => voidSale(lastSale), "ยกเลิกบิล")}
+        onUndoLast={() =>
+          lastSale &&
+          fb.ask(
+            `ยกเลิกบิลล่าสุด ${lastSale.saleNo} ยอด ${baht(lastSale.total)} ?`,
+            () => voidSale(lastSale),
+            "ยกเลิกบิล",
+          )
+        }
       />
     );
   }
@@ -130,19 +173,38 @@ export function BoothPos() {
   return (
     <div className={s.pos}>
       <header className={s.topbar}>
-        <h1 className={s.brand}>CHAWY <span>บูธ</span></h1>
-        <span className={`${s.status} ${status.cls}`} role="status">{status.text}</span>
+        <h1 className={s.brand}>
+          CHAWY <span>บูธ</span>
+        </h1>
+        <span className={`${s.status} ${status.cls}`} role="status">
+          {status.text}
+        </span>
         <nav className={s.tabs} aria-label="เมนูบูธ">
           {tabs.map((t) => (
-            <button key={t.id} type="button" className={s.tab} aria-current={tab === t.id} onClick={() => { fb.hide(); setTab(t.id); }}>
+            <button
+              key={t.id}
+              type="button"
+              className={s.tab}
+              aria-current={tab === t.id}
+              onClick={() => {
+                fb.hide();
+                setTab(t.id);
+              }}
+            >
               {t.label}
             </button>
           ))}
         </nav>
         <div className={s.barUser}>
           <span>{user?.name || user?.email}</span>
-          {isOwner && <Link href="/dashboard" className={s.barBtn}>ไป ERP</Link>}
-          <button type="button" className={s.barBtn} onClick={signOut}>ออกจากระบบ</button>
+          {isOwner && (
+            <Link href="/dashboard" className={s.barBtn}>
+              ไป ERP
+            </Link>
+          )}
+          <button type="button" className={s.barBtn} onClick={signOut}>
+            ออกจากระบบ
+          </button>
         </div>
       </header>
       <main className={s.main}>{body}</main>
