@@ -111,7 +111,7 @@ function ExpensesPageContent() {
               setEditingExpense(null);
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-neutral-800 transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
           >
             <Plus size={16} />
             บันทึกค่าใช้จ่าย

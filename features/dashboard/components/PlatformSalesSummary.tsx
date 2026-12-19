@@ -22,12 +22,12 @@ export function PlatformSalesSummary({ platforms, totals, loading, notes }: Plat
 
   return (
     <section aria-label="ยอดขายตามแพลตฟอร์ม" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div className="rounded-xl border border-neutral-950 bg-neutral-950 p-5 text-white">
-        <p className="text-xs text-neutral-400">ยอดขายรวม {platforms.length === 3 ? "ทุกแพลตฟอร์ม" : `${platforms.length} แพลตฟอร์ม`}</p>
-        <p className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">
-          {anyLoading ? <span className="inline-block h-8 w-32 animate-pulse rounded bg-neutral-800" /> : money(grand)}
+      <div className="rounded-xl border border-sidebar-border bg-sidebar p-5 text-white shadow-sm">
+        <p className="text-xs font-medium text-sidebar-foreground">ยอดขายรวม {platforms.length === 3 ? "ทุกแพลตฟอร์ม" : `${platforms.length} แพลตฟอร์ม`}</p>
+        <p className="mt-4 text-3xl font-bold tracking-tight tabular-nums text-white">
+          {anyLoading ? <span className="inline-block h-8 w-32 animate-pulse rounded bg-sidebar-hover" /> : money(grand)}
         </p>
-        <p className="mt-3 text-[11px] text-neutral-500">
+        <p className="mt-3 text-[11px] text-blue-300">
           {platforms.map((p) => PLATFORM_META[p].label).join(" + ")}
         </p>
       </div>
@@ -38,22 +38,22 @@ export function PlatformSalesSummary({ platforms, totals, loading, notes }: Plat
         return (
           <div
             key={p}
-            className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+            className="rounded-xl border border-border bg-card p-5 shadow-sm"
           >
-            <div className="flex items-center justify-between text-xs text-neutral-500">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
                 <span className={`h-2 w-2 rounded-full ${PLATFORM_META[p].dot}`} />
                 {PLATFORM_META[p].label}
               </span>
-              {!loading[p] && !anyLoading && <span className="tabular-nums">{share}%</span>}
+              {!loading[p] && !anyLoading && <span className="tabular-nums font-medium">{share}%</span>}
             </div>
-            <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 dark:text-neutral-100">
-              {loading[p] ? <span className="inline-block h-7 w-28 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" /> : money(value)}
+            <p className="mt-4 text-2xl font-bold tracking-tight tabular-nums text-foreground">
+              {loading[p] ? <span className="inline-block h-7 w-28 animate-pulse rounded bg-secondary" /> : money(value)}
             </p>
-            <div className="mt-3 h-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-              <div className={`h-full ${PLATFORM_META[p].dot}`} style={{ width: `${anyLoading ? 0 : share}%` }} />
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div className={`h-full rounded-full ${PLATFORM_META[p].dot}`} style={{ width: `${anyLoading ? 0 : share}%` }} />
             </div>
-            <p className="mt-2 text-[11px] text-neutral-500">{notes[p]}</p>
+            <p className="mt-2 text-[11px] text-muted-foreground">{notes[p]}</p>
           </div>
         );
       })}

@@ -27,13 +27,13 @@ export function PlatformFilter({ value, onChange }: PlatformFilterProps) {
   const pill =
     "inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors";
   const idle =
-    "border-transparent text-neutral-500 hover:bg-white hover:text-neutral-900 dark:hover:bg-neutral-900 dark:hover:text-neutral-200";
+    "border-transparent text-muted-foreground hover:bg-card hover:text-foreground";
 
   return (
     <div
       role="group"
       aria-label="เลือกแพลตฟอร์มที่จะแสดง"
-      className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-800/50"
+      className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-secondary p-0.5"
     >
       <button
         type="button"
@@ -41,7 +41,7 @@ export function PlatformFilter({ value, onChange }: PlatformFilterProps) {
         onClick={() => onChange([...ALL_PLATFORMS])}
         className={`${pill} ${
           isAll
-            ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
+            ? "border-primary bg-primary text-primary-foreground shadow-sm"
             : idle
         }`}
       >

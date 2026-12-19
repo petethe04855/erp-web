@@ -259,7 +259,7 @@ export function Sidebar() {
       <div>
         <div
           className={cn(
-            "flex h-16 items-center border-b border-neutral-200 bg-white transition-all",
+            "flex h-16 items-center border-b border-sidebar-border bg-sidebar transition-all",
             isCollapsed ? "justify-center px-2" : "justify-between px-4",
           )}
         >
@@ -267,10 +267,14 @@ export function Sidebar() {
             /* Collapsed: Centered Brand Icon that toggles expansion on click */
             <button
               onClick={toggleCollapse}
-              className="group flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-sm tracking-wider hover:bg-neutral-800 transition-colors shadow-sm"
+              className="group flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 text-sidebar hover:bg-primary hover:text-primary-foreground transition-colors shadow-sm ring-1 ring-white/15"
               title="ขยายเมนู (คลิกเพื่อขยาย)"
             >
-              <span className="group-hover:hidden">C</span>
+              <img
+                src="/chawy-mark.png"
+                alt="CHAWY ERP"
+                className="h-full w-full object-contain group-hover:hidden"
+              />
               <ChevronRight size={18} className="hidden group-hover:block" />
             </button>
           ) : (
@@ -280,14 +284,18 @@ export function Sidebar() {
                 href="/dashboard"
                 className="flex items-center gap-2.5 min-w-0"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-white font-bold text-sm tracking-wider">
-                  C
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm ring-1 ring-white/15">
+                  <img
+                    src="/chawy-mark.png"
+                    alt="CHAWY ERP"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-sm font-bold tracking-tight text-neutral-900 block leading-none truncate">
+                  <span className="text-sm font-bold tracking-tight text-white block leading-none truncate">
                     CHAWY ERP
                   </span>
-                  <span className="text-[10px] text-neutral-400 uppercase tracking-widest mt-0.5 block truncate">
+                  <span className="text-[10px] text-sidebar-muted uppercase tracking-widest mt-0.5 block truncate">
                     Workspace v2
                   </span>
                 </div>
@@ -296,7 +304,7 @@ export function Sidebar() {
               {/* Desktop collapse toggle */}
               <button
                 onClick={toggleCollapse}
-                className="hidden lg:flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
+                className="hidden lg:flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-sidebar-hover hover:text-white transition-colors"
                 title="ย่อเมนู"
               >
                 <ChevronLeft size={16} />
@@ -307,14 +315,14 @@ export function Sidebar() {
           {/* Mobile close button */}
           <button
             onClick={() => setOpen(false)}
-            className="lg:hidden h-8 w-8 shrink-0 flex items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100"
+            className="lg:hidden h-8 w-8 shrink-0 flex items-center justify-center rounded-md text-slate-400 hover:bg-sidebar-hover hover:text-white transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Nav list */}
-        <nav className="space-y-4 px-3 py-3 overflow-y-auto max-h-[calc(100vh-8.5rem)]">
+        <nav className="sidebar-scroll space-y-4 px-3 py-3 overflow-y-auto max-h-[calc(100vh-8.5rem)]">
           {NAV_SECTIONS.map((section) => {
             const userRole = (user?.role || "sales").toLowerCase();
             const visibleItems = section.items.filter((item) => {
@@ -330,7 +338,7 @@ export function Sidebar() {
             return (
               <div key={section.title} className="space-y-0.5">
                 {!isCollapsed && (
-                  <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                  <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-muted">
                     {section.title}
                   </div>
                 )}
@@ -343,10 +351,10 @@ export function Sidebar() {
                       href={item.href}
                       onClick={() => setOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
+                        "group flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
                         active
-                          ? "bg-neutral-900 text-white shadow-sm"
-                          : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+                          ? "bg-sidebar-active text-sidebar-active-foreground font-semibold shadow-sm"
+                          : "text-sidebar-foreground hover:bg-sidebar-hover hover:text-white",
                         isCollapsed && "justify-center px-2",
                       )}
                       title={isCollapsed ? item.label : undefined}
@@ -354,8 +362,10 @@ export function Sidebar() {
                       <Icon
                         size={16}
                         className={cn(
-                          "shrink-0",
-                          active ? "text-white" : "text-neutral-500",
+                          "shrink-0 transition-colors",
+                          active
+                            ? "text-sidebar-active-foreground"
+                            : "text-slate-400 group-hover:text-white",
                         )}
                       />
                       {!isCollapsed && (
@@ -371,26 +381,26 @@ export function Sidebar() {
       </div>
 
       {/* User Footer */}
-      <div className="border-t border-neutral-200 p-3 bg-white">
+      <div className="border-t border-sidebar-border p-3 bg-sidebar">
         <div
           className={cn(
-            "flex items-center justify-between rounded-lg p-2 hover:bg-neutral-50",
+            "flex items-center justify-between rounded-lg p-2 hover:bg-sidebar-hover/60 transition-colors",
             isCollapsed && "flex-col gap-2",
           )}
         >
           {!isCollapsed && (
             <div className="flex-1 min-w-0 pr-2 overflow-hidden">
-              <div className="truncate text-xs font-semibold text-neutral-900 leading-tight">
+              <div className="truncate text-xs font-semibold text-white leading-tight">
                 {user?.name || "ผู้ใช้งานระบบ"}
               </div>
-              <div className="truncate text-[10px] text-neutral-400 leading-tight mt-0.5">
+              <div className="truncate text-[10px] text-slate-400 leading-tight mt-0.5">
                 {user?.email || ""}
               </div>
             </div>
           )}
           <button
             onClick={() => logout()}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-500/15 hover:text-red-400 transition-colors"
             title="ออกจากระบบ"
           >
             <LogOut size={16} />
@@ -405,7 +415,7 @@ export function Sidebar() {
       {/* Desktop Persistent Sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col h-screen sticky top-0 border-r border-neutral-200 bg-white transition-all duration-300 shrink-0",
+          "hidden lg:flex flex-col h-screen sticky top-0 border-r border-sidebar-border bg-sidebar transition-all duration-300 shrink-0",
           isCollapsed ? "w-16" : "w-64",
         )}
       >
@@ -415,7 +425,7 @@ export function Sidebar() {
       {/* Mobile Drawer Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-neutral-900/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
           onClick={() => setOpen(false)}
         />
       )}
@@ -423,7 +433,7 @@ export function Sidebar() {
       {/* Mobile Slide-over Drawer */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-neutral-200 transition-transform duration-300 ease-in-out lg:hidden",
+          "fixed inset-y-0 left-0 z-50 w-72 bg-sidebar border-r border-sidebar-border transition-transform duration-300 ease-in-out lg:hidden",
           isOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >

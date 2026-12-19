@@ -81,7 +81,7 @@ export function ProvinceSearch({
       }
     >
       {/* Quick Date Presets */}
-      <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800/80 p-0.5 rounded-lg text-xs">
+      <div className="flex items-center gap-1 bg-secondary p-0.5 rounded-lg text-xs">
         {DATE_PRESETS.map((p) => {
           const active = activePreset === p.key;
           return (
@@ -92,8 +92,8 @@ export function ProvinceSearch({
               onClick={() => applyPreset(p.key)}
               className={`px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors ${
                 active
-                  ? "bg-neutral-900 text-white shadow-sm dark:bg-white dark:text-neutral-900"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {p.label}
@@ -124,7 +124,7 @@ export function ProvinceSearch({
       </div>
 
       {/* Channel Selector */}
-      <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800/80 p-0.5 rounded-lg text-xs">
+      <div className="flex items-center gap-1 bg-secondary p-0.5 rounded-lg text-xs">
         {[
           { value: "all", label: "รวมทั้งหมด" },
           { value: "tiktok", label: "TikTok" },
@@ -138,8 +138,8 @@ export function ProvinceSearch({
               onClick={() => onChange({ ...filters, channel: ch.value })}
               className={`px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors ${
                 active
-                  ? "bg-neutral-900 text-white shadow-sm dark:bg-white dark:text-neutral-900"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {ch.label}

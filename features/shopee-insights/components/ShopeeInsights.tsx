@@ -113,8 +113,8 @@ function RangeFilter({ value, onChange }: { value: InsightRange; onChange: (r: I
             className={cn(
               "cursor-pointer rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
               activePreset === p.id
-                ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
-                : "border-neutral-200 text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:text-neutral-400",
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-border text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
             {p.label}

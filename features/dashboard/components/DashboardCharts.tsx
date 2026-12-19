@@ -29,7 +29,7 @@ ChartJS.register(
   Legend,
   Filler,
 );
-const shades = ["#171717", "#737373", "#b5b5b5", "#dedede"];
+const shades = ["#2563EB", "#475569", "#94A3B8", "#0EA5E9"];
 
 const axisOptions = {
   responsive: true,
@@ -38,12 +38,12 @@ const axisOptions = {
   scales: {
     x: {
       grid: { display: false },
-      ticks: { color: "#737373", maxTicksLimit: 10 },
+      ticks: { color: "#64748B", maxTicksLimit: 10 },
     },
     y: {
       beginAtZero: true,
-      grid: { color: "#f0f0f0" },
-      ticks: { color: "#737373" },
+      grid: { color: "#E2E8F0" },
+      ticks: { color: "#64748B" },
     },
   },
 };

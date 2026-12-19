@@ -76,7 +76,7 @@ export function FormDialog({
           {error && (
             <p
               role="alert"
-              className="border border-neutral-300 bg-neutral-100 p-3 text-sm"
+              className="rounded-lg border border-red-200 bg-danger p-3 text-sm text-danger-foreground"
             >
               {error}
             </p>

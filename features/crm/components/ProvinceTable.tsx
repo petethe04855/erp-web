@@ -89,8 +89,8 @@ export function ProvinceTable({ provinces, isLoading }: ProvinceTableProps) {
                 onClick={() => setRegion(r.value)}
                 className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   active
-                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
-                    : "border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
                 {r.label}
