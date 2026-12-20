@@ -19,9 +19,9 @@ export const PLATFORM_META: Record<
   },
   manual: {
     label: "อื่นๆ (Manual)",
-    color: "#3B82F6",
-    dot: "bg-blue-500",
-    active: "border-blue-500 bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200",
+    color: "#2563EB",
+    dot: "bg-blue-600",
+    active: "border-primary bg-primary-soft text-primary-soft-foreground",
   },
 };
 

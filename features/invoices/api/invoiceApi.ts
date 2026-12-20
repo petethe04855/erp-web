@@ -20,6 +20,7 @@ const map = (i: InvoiceRecord): Invoice => ({
   balance: i.balance,
   isOverdue: i.isOverdue,
   status: i.status,
+  createdBy: i.createdBy,
 });
 export const invoiceApi = {
   getInvoices: (params?: InvoiceQueryParams) =>

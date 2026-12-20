@@ -34,6 +34,7 @@ export interface OrderDetail {
   amount: number;
   status: string;
   note?: string;
+  createdBy?: string;
   qtRef?: string;
   sourceRef?: string;
   invRef?: string;
@@ -58,6 +59,7 @@ export interface Order {
   paymentStatus: string;
   channel?: string;
   itemsCount: number;
+  createdBy?: string;
   includeVat?: boolean;
 }
 

@@ -111,7 +111,7 @@ export const ContentPerformanceTable: React.FC<ContentPerformanceTableProps> = (
 
         <button
           onClick={handleOpenAdd}
-          className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 transition-colors"
+          className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
         >
           <Plus size={14} /> บันทึกผลงาน
         </button>
@@ -286,7 +286,7 @@ export const ContentPerformanceTable: React.FC<ContentPerformanceTableProps> = (
                 <button
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? "กำลังบันทึก..." : "บันทึก"}
                 </button>

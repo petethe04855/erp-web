@@ -79,7 +79,7 @@ export function ChangePasswordForm() {
           </span>
         </Button>
       </div>
-      <section className="w-full max-w-md border border-border rounded-2xl bg-white p-8 shadow-sm">
+      <section className="w-full max-w-md border border-border rounded-2xl bg-card p-8 shadow-sm">
         <form className="space-y-5" onSubmit={handleSubmit}>
           <label className="block text-sm font-medium">
             รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร

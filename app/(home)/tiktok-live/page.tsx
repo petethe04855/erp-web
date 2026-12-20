@@ -77,7 +77,7 @@ export default function TikTokLivePage() {
           <div className="flex items-center gap-2">
             <button
               onClick={handleOpenCheckout}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-neutral-800 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover transition-colors"
             >
               <Plus size={15} /> บันทึกผลไลฟ์ (Checkout)
             </button>

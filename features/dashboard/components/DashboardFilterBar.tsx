@@ -61,7 +61,7 @@ export function DashboardFilterBar({
   const stat = (label: string, value: string, unitText?: string) => (
     <span className="whitespace-nowrap">
       {label}{" "}
-      <strong className="font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+      <strong className="font-semibold tabular-nums text-foreground">
         {stats.loading ? "…" : value}
       </strong>
       {unitText && ` ${unitText}`}
@@ -69,16 +69,16 @@ export function DashboardFilterBar({
   );
 
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-2.5 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-2.5 shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <SegmentedControl label="ช่วงเวลา" value={mode} options={MODE_OPTIONS} onChange={onModeChange} />
 
-        <div className="flex items-center gap-0.5 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-800/50">
-          <CalendarDays className="ml-1.5 h-3.5 w-3.5 text-neutral-400" aria-hidden />
+        <div className="flex items-center gap-0.5 rounded-lg border border-border bg-secondary p-0.5">
+          <CalendarDays className="ml-1.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-neutral-500 hover:text-neutral-900"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground"
             onClick={() => onShift(-1)}
             title={`${unit}ก่อนหน้า`}
             aria-label={`${unit}ก่อนหน้า`}
@@ -90,7 +90,7 @@ export function DashboardFilterBar({
               aria-label="เลือกปี"
               value={year}
               onChange={(e) => onYearChange(parseInt(e.target.value, 10))}
-              className="h-7 w-24 cursor-pointer rounded-md bg-transparent text-center text-xs font-semibold focus-visible:outline-none"
+              className="h-7 w-24 cursor-pointer rounded-md bg-transparent text-center text-xs font-semibold text-foreground focus-visible:outline-none"
             >
               {years.map((y) => (
                 <option key={y} value={y}>
@@ -112,7 +112,7 @@ export function DashboardFilterBar({
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-neutral-500 hover:text-neutral-900"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground"
             onClick={() => onShift(1)}
             disabled={yearly && year >= currentYear}
             title={`${unit}ถัดไป`}
@@ -121,7 +121,7 @@ export function DashboardFilterBar({
             <ChevronRight className="h-4 w-4" />
           </Button>
           {!isCurrentPeriod && (
-            <Button variant="secondary" size="sm" className="h-7 px-2 text-[11px] font-medium" onClick={onCurrentPeriod}>
+            <Button variant="soft" size="sm" className="h-7 px-2 text-[11px] font-medium" onClick={onCurrentPeriod}>
               {unit}ปัจจุบัน
             </Button>
           )}
@@ -129,7 +129,7 @@ export function DashboardFilterBar({
         <PlatformFilter value={platforms} onChange={onPlatformsChange} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-neutral-500" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-muted-foreground" aria-live="polite">
         {stat("คำสั่งซื้อ", stats.orders.toLocaleString("th-TH"), "บิล")}
         {stat("ยอดขาย", money(stats.revenue))}
         {stat("ลูกค้า", stats.customers.toLocaleString("th-TH"), "ราย")}

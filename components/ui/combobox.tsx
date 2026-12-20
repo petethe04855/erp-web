@@ -138,9 +138,9 @@ export function Combobox({
         className={cn(
           "flex items-center justify-between transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50",
           variant === "default"
-            ? "h-8 w-full min-w-[160px] rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-xs text-neutral-800 hover:bg-neutral-50 focus:ring-1 focus:ring-orange-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700/50"
-            : "h-7 w-auto min-w-[110px] gap-1.5 bg-transparent p-0 text-xs font-semibold text-neutral-800 dark:text-neutral-200",
-          !selectedOption && "font-normal text-neutral-400 dark:text-neutral-500",
+            ? "h-8 w-full min-w-[160px] rounded-lg border border-input bg-card px-2.5 py-1 text-xs text-foreground hover:bg-secondary focus:border-primary focus:ring-2 focus:ring-ring/20"
+            : "h-7 w-auto min-w-[110px] gap-1.5 bg-transparent p-0 text-xs font-semibold text-foreground",
+          !selectedOption && "font-normal text-muted-foreground",
           triggerClassName
         )}
       >
@@ -161,7 +161,7 @@ export function Combobox({
           <ChevronDown
             className={cn(
               "h-3.5 w-3.5 transition-transform duration-200",
-              isOpen && "rotate-180 text-orange-500"
+              isOpen && "rotate-180 text-primary"
             )}
           />
         </div>
@@ -171,27 +171,27 @@ export function Combobox({
       {isOpen && (
         <div
           className={cn(
-            "absolute left-0 top-full z-50 mt-1.5 w-56 overflow-hidden rounded-lg border border-neutral-200/90 bg-white shadow-xl shadow-neutral-900/10 dark:border-neutral-700/80 dark:bg-neutral-900 dark:shadow-black/40",
+            "absolute left-0 top-full z-50 mt-1.5 w-56 overflow-hidden rounded-lg border border-border bg-card shadow-xl shadow-slate-900/10",
             popoverClassName
           )}
         >
           {/* Search Box */}
-          <div className="flex items-center border-b border-neutral-100 bg-neutral-50/50 px-2.5 py-1.5 dark:border-neutral-800 dark:bg-neutral-800/50">
-            <Search className="h-3.5 w-3.5 text-neutral-400" />
+          <div className="flex items-center border-b border-border bg-secondary/60 px-2.5 py-1.5">
+            <Search className="h-3.5 w-3.5 text-muted-foreground" />
             <input
               ref={inputRef}
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={searchPlaceholder}
-              className="h-6 w-full border-none bg-transparent px-2 text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-0 dark:text-neutral-100"
+              className="h-6 w-full border-none bg-transparent px-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"
             />
           </div>
 
           {/* Options List */}
           <div ref={listRef} className="max-h-52 overflow-y-auto p-1 text-xs">
             {filteredOptions.length === 0 ? (
-              <div className="py-3 text-center text-xs text-neutral-400 dark:text-neutral-500">
+              <div className="py-3 text-center text-xs text-muted-foreground">
                 {emptyText}
               </div>
             ) : (
@@ -207,15 +207,15 @@ export function Combobox({
                     className={cn(
                       "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
                       isSelected
-                        ? "bg-orange-50 font-medium text-orange-600 dark:bg-orange-950/40 dark:text-orange-400"
+                        ? "bg-primary-soft font-medium text-primary-soft-foreground"
                         : isHighlighted
-                        ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
-                        : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                        ? "bg-secondary text-foreground"
+                        : "text-foreground/80 hover:bg-secondary"
                     )}
                   >
                     <span className="truncate">{opt.label}</span>
                     {isSelected && (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-orange-600 dark:text-orange-400" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
                     )}
                   </button>
                 );

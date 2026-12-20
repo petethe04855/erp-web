@@ -483,7 +483,7 @@ export const LivePayrollTable: React.FC<LivePayrollTableProps> = ({
                 <button
                   type="submit"
                   disabled={updateRatesMutation.isPending}
-                  className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50 shadow-sm"
                 >
                   <Save size={13} />
                   {updateRatesMutation.isPending

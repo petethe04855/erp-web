@@ -113,7 +113,7 @@ export function ReturnDetailModal({
           <div>
             <span className="text-neutral-500 block">ผู้สร้างเอกสาร</span>
             <span className="font-semibold text-neutral-900">
-              {returnDoc.created_by || "-"}
+              {returnDoc.created_by_name || returnDoc.created_by || "-"}
             </span>
           </div>
           <div>

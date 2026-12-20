@@ -257,7 +257,7 @@ export const LiveCheckoutModal: React.FC<LiveCheckoutModalProps> = ({
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50 shadow-sm"
             >
               {isPending ? "กำลังบันทึก..." : sessionToEdit ? "บันทึกการแก้ไข" : "บันทึกผลไลฟ์"}
             </button>

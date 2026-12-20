@@ -19,8 +19,8 @@ export function RoleList({
   onSelect,
 }: RoleListProps) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
-      <div className="px-2 pb-2 text-[11px] font-semibold text-neutral-500">
+    <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
+      <div className="px-2 pb-2 text-[11px] font-semibold text-muted-foreground">
         เลือกบทบาท (Role)
       </div>
       <ul className="space-y-1">
@@ -39,8 +39,8 @@ export function RoleList({
                 className={cn(
                   "w-full rounded-lg px-3 py-2.5 text-left transition-colors",
                   active
-                    ? "bg-neutral-900 text-white"
-                    : "text-neutral-700 hover:bg-neutral-100",
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-foreground/80 hover:bg-secondary",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -50,7 +50,7 @@ export function RoleList({
                   <span
                     className={cn(
                       "shrink-0 text-[11px] tabular-nums",
-                      active ? "text-neutral-300" : "text-neutral-400",
+                      active ? "text-blue-100" : "text-muted-foreground",
                     )}
                   >
                     {viewable}/{totalPages} หน้า
@@ -60,7 +60,7 @@ export function RoleList({
                   <p
                     className={cn(
                       "mt-0.5 line-clamp-2 text-[11px]",
-                      active ? "text-neutral-300" : "text-neutral-500",
+                      active ? "text-blue-100" : "text-muted-foreground",
                     )}
                   >
                     {cfg.desc}

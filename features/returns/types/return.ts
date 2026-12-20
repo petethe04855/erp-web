@@ -55,7 +55,8 @@ export interface SalesReturn {
   subtotal: number;
   vat_adjust: number;
   net_amount: number;
-  created_by?: string;
+  created_by?: number | string;
+  created_by_name?: string;
   approved_by?: string;
   completed_by?: string;
   lines: SalesReturnLine[];

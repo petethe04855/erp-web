@@ -49,25 +49,25 @@ export function DataTable<T extends { id: string | number }>({
       : Math.max(1, Math.ceil(meta.total / limit));
 
   return (
-    <section className="border border-neutral-200 bg-white rounded-xl overflow-hidden shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 dark:border-neutral-800">
-        <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+    <section className="border border-border bg-card rounded-xl overflow-hidden shadow-sm">
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+        <span className="text-sm font-semibold text-foreground">
           รายการทั้งหมด
         </span>
-        <span className="text-xs text-neutral-500">
+        <span className="text-xs text-muted-foreground">
           {meta.total.toLocaleString("th-TH")} รายการ
         </span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-50/80 border-b border-neutral-200/80 dark:bg-neutral-900/50 dark:border-neutral-800">
+          <thead className="bg-secondary/70 border-b border-border">
             <tr>
               {columns.map((c) => (
                 <th
                   key={String(c.key)}
                   className={
-                    "px-5 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400 whitespace-nowrap " +
+                    "px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 whitespace-nowrap " +
                     (c.money ? "text-right" : "text-left")
                   }
                 >
@@ -75,17 +75,17 @@ export function DataTable<T extends { id: string | number }>({
                 </th>
               ))}
               {actions && (
-                <th className="p-3 text-right text-xs font-semibold text-neutral-500">
+                <th className="p-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   <span>จัดการ</span>
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <tbody className="divide-y divide-border">
             {rows.map((row) => (
               <tr
                 key={row.id}
-                className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/50 transition-colors"
+                className="hover:bg-secondary/60 transition-colors"
               >
                 {columns.map((c) => (
                   <td
@@ -93,8 +93,8 @@ export function DataTable<T extends { id: string | number }>({
                     className={
                       "px-5 py-3.5 whitespace-nowrap " +
                       (c.money
-                        ? "text-right tabular-nums font-medium text-neutral-900 dark:text-neutral-100"
-                        : "text-left text-neutral-700 dark:text-neutral-300")
+                        ? "text-right tabular-nums font-medium text-foreground"
+                        : "text-left text-foreground/90")
                     }
                   >
                     {c.render ? (
@@ -124,18 +124,18 @@ export function DataTable<T extends { id: string | number }>({
         </table>
 
         {rows.length === 0 && (
-          <div className="text-center py-12 text-sm text-neutral-500">
-            <p className="font-medium text-neutral-600 dark:text-neutral-400">
+          <div className="text-center py-12 text-sm text-muted-foreground">
+            <p className="font-medium text-foreground/80">
               ไม่พบข้อมูลตามเงื่อนไขนี้
             </p>
-            <p className="text-xs text-neutral-400 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               ลองปรับเปลี่ยนคำค้นหาหรือตัวกรอง
             </p>
           </div>
         )}
       </div>
 
-      <div className="border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/30 dark:bg-neutral-900/30">
+      <div className="border-t border-border bg-secondary/40">
         <Pagination
           currentPage={meta.page}
           totalPages={totalPages}

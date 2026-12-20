@@ -103,7 +103,7 @@ const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children, zIndex })
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
         onClick={() => onOpenChange(false)}
       />
       {/* Content wrapper */}
@@ -127,7 +127,7 @@ const DialogContent = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "relative w-full rounded-xl border bg-background p-6 shadow-2xl transition-all duration-200",
+      "relative w-full rounded-xl border border-border bg-card p-6 shadow-2xl transition-all duration-200",
       className,
     )}
     {...props}

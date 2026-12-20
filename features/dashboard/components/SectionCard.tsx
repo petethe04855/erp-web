@@ -21,17 +21,17 @@ export function SectionCard({ title, description, icon: Icon, actions, flush, cl
     <section
       aria-labelledby={id}
       className={cn(
-        "min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900",
+        "min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm",
         className,
       )}
     >
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-100 px-5 py-4 dark:border-neutral-800">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0">
-          <h3 id={id} className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-            {Icon && <Icon className="h-4 w-4 text-neutral-500" aria-hidden />}
+          <h3 id={id} className="flex items-center gap-2 text-sm font-bold text-foreground">
+            {Icon && <Icon className="h-4 w-4 text-primary" aria-hidden />}
             {title}
           </h3>
-          {description && <p className="mt-0.5 text-xs text-neutral-500">{description}</p>}
+          {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
         </div>
         {actions}
       </header>
@@ -53,7 +53,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
     <div
       role="group"
       aria-label={label}
-      className="inline-flex items-center gap-0.5 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-800/50"
+      className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-secondary p-0.5"
     >
       {options.map((o) => {
         const on = o.id === value;
@@ -66,8 +66,8 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             className={cn(
               "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors",
               on
-                ? "bg-white text-neutral-900 shadow-xs dark:bg-neutral-900 dark:text-neutral-100"
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200",
+                ? "bg-card text-primary font-semibold shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {o.label}

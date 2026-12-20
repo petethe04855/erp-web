@@ -64,7 +64,7 @@ export function TikTokOrderSearch({
                 onClick={() => onSync(syncDays)}
                 disabled={isSyncing}
                 size="sm"
-                className="h-9 bg-neutral-900 hover:bg-neutral-800 text-white text-xs whitespace-nowrap"
+                className="h-9 text-xs whitespace-nowrap"
               >
                 <RefreshCw
                   className={`mr-1.5 h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`}

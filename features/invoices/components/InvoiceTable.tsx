@@ -66,6 +66,7 @@ export function InvoiceTable(props: InvoiceTableProps) {
             );
           },
         },
+        { key: "createdBy", label: "ผู้สร้าง" },
       ]}
       actions={(row) => (
         <div className="flex items-center justify-end gap-2">
