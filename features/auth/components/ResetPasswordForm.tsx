@@ -59,57 +59,71 @@ export function ResetPasswordForm() {
   };
 
   return (
-    <section className="w-full max-w-md border border-border rounded-2xl bg-white p-8 sm:p-10 shadow-sm">
-      <p className="text-xs tracking-[0.25em] text-neutral-500 mb-8">
-        CHAWY / SECURITY
-      </p>
-      <h1 className="text-2xl font-semibold tracking-tight">ตั้งรหัสผ่านใหม่</h1>
-      <p className="text-sm text-neutral-500 mt-2 mb-6">
-        เนื่องจากเป็นการเข้าสู่ระบบครั้งแรก กรุณากำหนดรหัสผ่านใหม่เพื่อความปลอดภัย
-        เมื่อบันทึกสำเร็จระบบจะนำคุณกลับไปหน้าเข้าสู่ระบบด้วยรหัสผ่านใหม่
-      </p>
-
-      <form className="space-y-5" onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium">
-          รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร มีตัวพิมพ์ใหญ่และตัวพิมพ์เล็กอย่างน้อยอย่างละ 1 ตัว)
-          <Input
-            className="mt-2"
-            type="password"
-            autoComplete="new-password"
-            required
-            placeholder="••••••••"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-          <PasswordHints password={newPassword} />
-        </label>
-
-        <label className="block text-sm font-medium">
-          ยืนยันรหัสผ่านใหม่
-          <Input
-            className="mt-2"
-            type="password"
-            autoComplete="new-password"
-            required
-            placeholder="••••••••"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </label>
-
-        {error && (
-          <p
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
-          >
-            {error}
+    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-md">
+      <div className="h-1.5 w-full bg-gradient-to-r from-sidebar via-primary to-brand-accent" />
+      <div className="p-8 sm:p-10">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white p-1.5 shadow-sm">
+            <img
+              src="/chawy-mark.png"
+              alt="CHAWY ERP"
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <p className="text-xs font-bold tracking-[0.22em] text-primary">
+            CHAWY / SECURITY
           </p>
-        )}
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          ตั้งรหัสผ่านใหม่
+        </h1>
+        <p className="text-sm text-muted-foreground mt-2 mb-6">
+          เนื่องจากเป็นการเข้าสู่ระบบครั้งแรก กรุณากำหนดรหัสผ่านใหม่เพื่อความปลอดภัย
+          เมื่อบันทึกสำเร็จระบบจะนำคุณกลับไปหน้าเข้าสู่ระบบด้วยรหัสผ่านใหม่
+        </p>
 
-        <Button className="w-full" disabled={loading}>
-          {loading ? "กำลังบันทึก…" : "บันทึกรหัสผ่านใหม่"}
-        </Button>
-      </form>
+        <form className="space-y-5" onSubmit={handleSubmit}>
+          <label className="block text-sm font-medium text-foreground">
+            รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร มีตัวพิมพ์ใหญ่และตัวพิมพ์เล็กอย่างน้อยอย่างละ 1 ตัว)
+            <Input
+              className="mt-2"
+              type="password"
+              autoComplete="new-password"
+              required
+              placeholder="••••••••"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            <PasswordHints password={newPassword} />
+          </label>
+
+          <label className="block text-sm font-medium text-foreground">
+            ยืนยันรหัสผ่านใหม่
+            <Input
+              className="mt-2"
+              type="password"
+              autoComplete="new-password"
+              required
+              placeholder="••••••••"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </label>
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-danger p-3 text-xs text-danger-foreground"
+            >
+              {error}
+            </p>
+          )}
+
+          <Button className="w-full" disabled={loading}>
+            {loading ? "กำลังบันทึก…" : "บันทึกรหัสผ่านใหม่"}
+          </Button>
+        </form>
+      </div>
     </section>
   );
 }

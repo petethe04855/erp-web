@@ -144,7 +144,7 @@ export function QuickLookup({
   return (
     <div ref={containerRef} className={`relative space-y-1.5 ${className}`}>
       {label && (
-        <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+        <label className="block text-xs font-medium text-foreground/80">
           {label}
         </label>
       )}
@@ -183,7 +183,7 @@ export function QuickLookup({
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-neutral-200 bg-white p-1 text-sm shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-border bg-card p-1 text-sm shadow-lg">
           {isLoading && options.length === 0 ? (
             <div className="p-4 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
@@ -206,10 +206,10 @@ export function QuickLookup({
                     onMouseEnter={() => setHighlightIndex(idx)}
                     className={`flex items-center justify-between px-3 py-2 rounded-md cursor-pointer text-xs transition-colors ${
                       isSelected
-                        ? "bg-primary/10 text-primary font-medium"
+                        ? "bg-primary-soft text-primary-soft-foreground font-medium"
                         : isHighlighted
-                          ? "bg-neutral-100 dark:bg-neutral-800 text-foreground"
-                          : "text-foreground hover:bg-neutral-50 dark:hover:bg-neutral-800/60"
+                          ? "bg-secondary text-foreground"
+                          : "text-foreground hover:bg-secondary/60"
                     }`}
                   >
                     <div className="min-w-0 flex-1 pr-2">
@@ -218,7 +218,7 @@ export function QuickLookup({
                           {opt.title}
                         </span>
                         {opt.badge && (
-                          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                          <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[10px] font-medium text-primary-soft-foreground">
                             {opt.badge}
                           </span>
                         )}
@@ -232,7 +232,7 @@ export function QuickLookup({
 
                     <div className="flex items-center space-x-2 shrink-0">
                       {opt.extra && (
-                        <span className="font-medium tabular-nums text-neutral-800 dark:text-neutral-200">
+                        <span className="font-medium tabular-nums text-foreground">
                           {opt.extra}
                         </span>
                       )}

@@ -13,7 +13,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="flex min-h-screen bg-neutral-50 text-foreground">
+    <div className="flex min-h-screen bg-background text-foreground">
       {/* Sidebar Navigation */}
       <Sidebar />
 

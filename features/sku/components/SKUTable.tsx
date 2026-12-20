@@ -157,9 +157,9 @@ export function SKUTable({
 
   return (
     <>
-      <section className="border border-neutral-200 bg-white rounded-xl overflow-hidden shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 dark:border-neutral-800">
-          <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+      <section className="border border-border bg-card rounded-xl overflow-hidden shadow-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+          <span className="text-sm font-semibold text-foreground">
             รายการ SKU ทั้งหมด
           </span>
           <div className="flex items-center gap-3">
@@ -195,7 +195,7 @@ export function SKUTable({
 
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-neutral-50/80 dark:bg-neutral-900/50">
+            <TableHeader className="bg-secondary/70">
               <TableRow className="hover:bg-transparent">
                 {onBulkDelete && (
                   <TableHead className="w-10 px-3 text-center">
@@ -326,13 +326,15 @@ export function SKUTable({
                       </TableCell>
 
                       {/* SKU */}
-                      <TableCell className="px-4 py-3 whitespace-nowrap font-mono font-medium text-neutral-900 dark:text-neutral-100">
+                      <TableCell className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <span>{item.sku}</span>
+                          <span className="inline-block rounded-md bg-primary-soft px-2 py-0.5 font-mono text-xs font-semibold text-primary-soft-foreground">
+                            {item.sku}
+                          </span>
                           {item.isBundle && (
                             <Badge
                               variant="secondary"
-                              className="text-[10px] px-1 py-0 font-normal"
+                              className="text-[10px] px-1.5 py-0 font-medium"
                             >
                               ชุด
                             </Badge>
@@ -537,7 +539,7 @@ export function SKUTable({
           )}
         </div>
 
-        <div className="border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/30 dark:bg-neutral-900/30">
+        <div className="border-t border-border bg-secondary/40">
           <Pagination
             currentPage={meta.page}
             totalPages={totalPages}

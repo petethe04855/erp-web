@@ -21,16 +21,16 @@ export function SearchPanel({
 }: SearchPanelProps) {
   return (
     <aside
-      className={`space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
+      className={`space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-neutral-100 pb-3 dark:border-neutral-800">
+      <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center space-x-2">
           <Filter className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+          <h2 className="text-sm font-semibold text-foreground">
             {title}
           </h2>
           {activeFilterCount > 0 && (
-            <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="inline-flex items-center rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
               {activeFilterCount}
             </span>
           )}
@@ -41,7 +41,7 @@ export function SearchPanel({
             size="sm"
             variant="ghost"
             onClick={onReset}
-            className="h-7 px-2 text-xs text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+            className="h-7 px-2 text-xs text-muted-foreground hover:text-primary"
             title="ล้างตัวกรองทั้งหมด"
           >
             <RotateCcw className="mr-1 h-3 w-3" />

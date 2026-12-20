@@ -23,7 +23,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         className,
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-foreground mb-4">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger text-danger-foreground mb-4">
         <AlertCircle className="h-6 w-6" />
       </div>
       <h3 className="text-base font-semibold text-foreground">{title}</h3>

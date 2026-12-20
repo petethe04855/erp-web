@@ -60,8 +60,8 @@ export function TopCustomersChart({ customers }: { customers: CustomerStat[] }) 
                 },
               },
               scales: {
-                x: { beginAtZero: true, grid: { color: "#f0f0f0" }, ticks: { color: "#737373" } },
-                y: { grid: { display: false }, ticks: { color: "#404040" } },
+                x: { beginAtZero: true, grid: { color: "#E2E8F0" }, ticks: { color: "#64748B" } },
+                y: { grid: { display: false }, ticks: { color: "#334155" } },
               },
             }}
             data={{
@@ -120,27 +120,27 @@ export function CustomerRankingTable({ customers }: { customers: CustomerStat[] 
     >
       <div className="max-h-[480px] overflow-auto">
         <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-neutral-50 text-neutral-500 dark:bg-neutral-800">
+          <thead className="sticky top-0 bg-secondary text-slate-600 dark:text-slate-300">
             <tr>
-              <th className="w-14 px-5 py-2.5 text-center font-medium">อันดับ</th>
-              <th className="px-3 py-2.5 text-left font-medium">ลูกค้า</th>
-              <th className="px-3 py-2.5 text-left font-medium">ช่องทาง</th>
-              <th className="px-3 py-2.5 text-right font-medium">บิล</th>
-              <th className="px-3 py-2.5 text-right font-medium">ยอดซื้อรวม</th>
-              <th className="px-3 py-2.5 text-right font-medium">เฉลี่ย/บิล</th>
-              <th className="w-40 px-3 py-2.5 text-left font-medium">สัดส่วน</th>
-              <th className="px-5 py-2.5 text-right font-medium">ซื้อล่าสุด</th>
+              <th className="w-14 px-5 py-2.5 text-center font-semibold">อันดับ</th>
+              <th className="px-3 py-2.5 text-left font-semibold">ลูกค้า</th>
+              <th className="px-3 py-2.5 text-left font-semibold">ช่องทาง</th>
+              <th className="px-3 py-2.5 text-right font-semibold">บิล</th>
+              <th className="px-3 py-2.5 text-right font-semibold">ยอดซื้อรวม</th>
+              <th className="px-3 py-2.5 text-right font-semibold">เฉลี่ย/บิล</th>
+              <th className="w-40 px-3 py-2.5 text-left font-semibold">สัดส่วน</th>
+              <th className="px-5 py-2.5 text-right font-semibold">ซื้อล่าสุด</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <tbody className="divide-y divide-border">
             {visible.map((c) => (
-              <tr key={c.name} className="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40">
+              <tr key={c.name} className="hover:bg-secondary/60">
                 <td className="px-5 py-2.5 text-center">
                   <span
                     className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold tabular-nums ${
                       c.rank <= 3
-                        ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                        : "text-neutral-500"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground"
                     }`}
                   >
                     {c.rank}

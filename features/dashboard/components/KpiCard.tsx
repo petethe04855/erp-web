@@ -20,11 +20,11 @@ export function KpiCard({ label, value, sub, icon: Icon, iconClassName, loading,
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs text-neutral-500">{label}</p>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
         {Icon && (
           <span
             className={cn(
-              "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
+              "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground",
               iconClassName,
             )}
           >
@@ -32,16 +32,16 @@ export function KpiCard({ label, value, sub, icon: Icon, iconClassName, loading,
           </span>
         )}
       </div>
-      <div className="mt-2 truncate text-2xl font-semibold tracking-tight tabular-nums text-neutral-900 dark:text-neutral-100">
-        {loading ? <span className="inline-block h-7 w-28 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" /> : value}
+      <div className="mt-2 truncate text-2xl font-bold tracking-tight tabular-nums text-foreground">
+        {loading ? <span className="inline-block h-7 w-28 animate-pulse rounded bg-secondary" /> : value}
       </div>
-      {sub && <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-500">{sub}</p>}
+      {sub && <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{sub}</p>}
     </>
   );
 
-  const card = "block rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
+  const card = "block rounded-xl border border-border bg-card p-5 shadow-sm";
   return href ? (
-    <Link href={href} className={cn(card, "transition-shadow hover:shadow-md")}>
+    <Link href={href} className={cn(card, "transition-all hover:border-primary/40 hover:shadow-md")}>
       {body}
     </Link>
   ) : (

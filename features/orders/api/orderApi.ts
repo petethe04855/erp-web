@@ -11,6 +11,7 @@ const map = (o: OrderRecord): Order => ({
   paymentStatus: o.invRef || "—",
   channel: o.channel || "Manual",
   itemsCount: o.items,
+  createdBy: o.createdBy,
 });
 export const orderApi = {
   getOrders: (params?: OrderQueryParams) =>

@@ -42,9 +42,9 @@ export function SalesBreakdownTable({
     <SectionCard flush icon={CalendarRange} title={title} description={description}>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-neutral-50 text-neutral-500 dark:bg-neutral-800/50">
+          <thead className="bg-secondary/70 text-slate-600 dark:text-slate-300">
             <tr>
-              <th className="px-5 py-2.5 text-left font-medium">{unit}</th>
+              <th className="px-5 py-2.5 text-left font-semibold">{unit}</th>
               {platforms.map((p) => (
                 <th key={p} className={th}>
                   <span className="inline-flex items-center gap-1.5">
@@ -55,47 +55,47 @@ export function SalesBreakdownTable({
               ))}
               <th className={th}>รวม</th>
               {showOrders && <th className={th}>บิล (TikTok/Manual)</th>}
-              <th className="w-40 px-5 py-2.5 text-left font-medium">สัดส่วน</th>
+              <th className="w-40 px-5 py-2.5 text-left font-semibold">สัดส่วน</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <tbody className="divide-y divide-border">
             {buckets.map((b) => {
               const share = grand > 0 ? (b.total / grand) * 100 : 0;
               const peak = b.key === peakKey;
               return (
                 <tr
                   key={b.key}
-                  className={peak ? "bg-neutral-50 dark:bg-neutral-800/40" : "hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40"}
+                  className={peak ? "bg-primary-soft/40" : "hover:bg-secondary/60"}
                 >
                   <td className="whitespace-nowrap px-5 py-2.5">
-                    <span className="font-medium text-neutral-800 dark:text-neutral-200">{b.label}</span>
-                    {b.range && <span className="ml-2 text-neutral-500">{b.range}</span>}
+                    <span className="font-medium text-foreground">{b.label}</span>
+                    {b.range && <span className="ml-2 text-muted-foreground">{b.range}</span>}
                     {peak && (
-                      <span className="ml-2 rounded-full bg-neutral-900 px-1.5 py-0.5 text-[10px] font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900">
+                      <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
                         สูงสุด
                       </span>
                     )}
                   </td>
                   {platforms.map((p) => (
-                    <td key={p} className={`${td} text-neutral-600 dark:text-neutral-400`}>
+                    <td key={p} className={`${td} text-muted-foreground`}>
                       {baht(b.totals[p] ?? 0)}
                     </td>
                   ))}
-                  <td className={`${td} font-semibold text-neutral-900 dark:text-neutral-100`}>{baht(b.total)}</td>
+                  <td className={`${td} font-semibold text-foreground`}>{baht(b.total)}</td>
                   {showOrders && <td className={td}>{b.orders.toLocaleString("th-TH")}</td>}
                   <td className="px-5 py-2.5">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-                        <div className="h-full rounded-full bg-neutral-900 dark:bg-neutral-300" style={{ width: `${share}%` }} />
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
                       </div>
-                      <span className="w-10 text-right tabular-nums text-neutral-500">{Math.round(share)}%</span>
+                      <span className="w-10 text-right tabular-nums text-muted-foreground">{Math.round(share)}%</span>
                     </div>
                   </td>
                 </tr>
               );
             })}
           </tbody>
-          <tfoot className="border-t border-neutral-200 font-semibold text-neutral-900 dark:border-neutral-800 dark:text-neutral-100">
+          <tfoot className="border-t border-border font-semibold text-foreground">
             <tr>
               <td className="px-5 py-2.5">{totalLabel}</td>
               {platforms.map((p) => (

@@ -41,6 +41,7 @@ export interface OrderRecord {
   channel: string;
   items: number;
   invRef: string;
+  createdBy?: string;
 }
 
 export interface InvoiceRecord {
@@ -57,6 +58,7 @@ export interface InvoiceRecord {
   balance?: number;
   isOverdue?: boolean;
   status: string;
+  createdBy?: string;
 }
 
 export interface CustomerRecord {
@@ -69,6 +71,7 @@ export interface CustomerRecord {
   address: string;
   province?: string;
   logo?: string;
+  createdBy?: string;
 }
 
 export interface QuotationRecord {
