@@ -36,6 +36,7 @@ export interface InvoiceDetail {
   lines: InvoiceDetailLine[];
   itemsCount: number;
   isOverdue?: boolean;
+  createdBy?: string;
   auditTrail?: Array<{
     action: string;
     actor: string;
@@ -57,6 +58,7 @@ export interface Invoice {
   balance?: number;
   isOverdue?: boolean;
   status: string;
+  createdBy?: string;
 }
 
 export interface InvoiceQueryParams {

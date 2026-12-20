@@ -92,6 +92,11 @@ export function ReturnTable(props: ReturnTableProps) {
           label: "สถานะ",
           render: (row) => getStatusBadge(row.status),
         },
+        {
+          key: "created_by_name",
+          label: "ผู้สร้าง",
+          render: (row) => row.created_by_name || "—",
+        },
       ]}
       actions={(row) => (
         <div className="flex items-center justify-end gap-2">

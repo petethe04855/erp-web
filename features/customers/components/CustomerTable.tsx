@@ -70,6 +70,7 @@ export function CustomerTable(props: CustomerTableProps) {
         { key: "phone", label: "โทรศัพท์" },
         { key: "province", label: "จังหวัดที่ส่ง" },
         { key: "taxId", label: "เลขผู้เสียภาษี" },
+        { key: "createdBy", label: "ผู้สร้าง" },
       ]}
       actions={(row) => (
         <div className="flex items-center justify-end gap-1.5">

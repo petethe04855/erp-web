@@ -11,6 +11,7 @@ export interface Customer {
   logo?: string;
   channel?: string;
   status?: string;
+  createdBy?: string;
 }
 
 
@@ -44,4 +45,5 @@ export interface UpdateCustomerDTO {
   logo?: string;
   channel?: string;
   status?: string;
+  createdBy?: string;
 }
