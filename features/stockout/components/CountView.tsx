@@ -92,7 +92,7 @@ export function CountView({
   onDiscard,
   isSaving,
   showReason = false,
-  reasonPlaceholder = "เช่น ออกบูธ, แจกตัวอย่าง",
+  reasonPlaceholder = "กรอกข้อมูล",
   enforceStock = false,
   onStockAlert,
 }: Props) {
@@ -168,8 +168,16 @@ export function CountView({
             />
           ))}
         </div>
-        <aside className={s.round} aria-label="รอบนี้">
-          <h2 className={s.roundTitle}>รอบนี้</h2>
+        <aside
+          className={`${s.round} ${total === 0 ? s.roundIdle : ""}`}
+          aria-label="รอบนี้"
+        >
+          <div className={s.roundHead}>
+            <h2 className={s.roundTitle}>รอบนี้</h2>
+            {total > 0 && (
+              <span className={s.roundBadge}>{total} ชิ้น</span>
+            )}
+          </div>
           {total === 0 ? (
             <div className={s.roundEmpty}>แตะกล่องตามของที่หยิบออก</div>
           ) : (

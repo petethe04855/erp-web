@@ -1,4 +1,4 @@
-import { list, searchList, writeRecord } from "@/lib/api";
+import { searchList, writeRecord } from "@/lib/api";
 import type { ReceiptRecord, IssueRecord } from "@/types/records";
 import type {
   GoodsReceiveRecord,
@@ -7,6 +7,7 @@ import type {
   GoodsIssueQueryParams,
   CreateGoodsReceiveDTO,
   CreateGoodsIssueDTO,
+  UpdateGoodsIssueDTO,
   VoidGoodsIssueDTO,
 } from "../types/warehouse";
 const receipt = (r: ReceiptRecord): GoodsReceiveRecord => ({
@@ -22,6 +23,7 @@ export function normalizeChannel(channel?: string, orderRef?: string): string {
   if (upper.includes("TIKTOK")) return "TikTok";
   if (upper.includes("SHOPEE")) return "Shopee";
   if (upper.includes("MANUAL")) return "Manual";
+  if (upper === "POS" || upper === "BOOTH") return "POS";
   if (upper.includes("ORDER")) {
     const ref = (orderRef || "").toUpperCase().trim();
     if (ref.startsWith("TT") || ref.includes("TIKTOK")) return "TikTok";
@@ -88,6 +90,20 @@ export const warehouseApi = {
       channel: dto.warehouse,
       orderRef: dto.orderNumber,
     });
+    return { ...res, data: issue(res.data) };
+  },
+  updateGoodsIssue: async (dto: UpdateGoodsIssueDTO) => {
+    const res = await writeRecord<IssueRecord>(
+      `/goods-issues/${dto.id}`,
+      {
+        sku: dto.sku,
+        qty: dto.quantity,
+        reason: dto.reason,
+        channel: dto.warehouse,
+        orderRef: dto.orderNumber,
+      },
+      "put",
+    );
     return { ...res, data: issue(res.data) };
   },
   voidGoodsIssue: async (dto: VoidGoodsIssueDTO) => {

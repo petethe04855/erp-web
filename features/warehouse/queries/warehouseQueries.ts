@@ -5,6 +5,7 @@ import {
   GoodsIssueQueryParams,
   CreateGoodsReceiveDTO,
   CreateGoodsIssueDTO,
+  UpdateGoodsIssueDTO,
   VoidGoodsIssueDTO,
 } from "../types/warehouse";
 
@@ -46,6 +47,20 @@ export function useCreateGoodsIssueMutation() {
   return useMutation({
     mutationFn: (dto: CreateGoodsIssueDTO) =>
       warehouseApi.createGoodsIssue(dto),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["skus"] });
+      queryClient.refetchQueries({ queryKey: ["inventory"] });
+    },
+  });
+}
+
+export function useUpdateGoodsIssueMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: UpdateGoodsIssueDTO) =>
+      warehouseApi.updateGoodsIssue(dto),
     onSuccess: () => {
       queryClient.invalidateQueries();
       queryClient.invalidateQueries({ queryKey: ["inventory"] });

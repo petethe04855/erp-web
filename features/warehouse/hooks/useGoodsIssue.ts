@@ -4,11 +4,13 @@ import { useFilters } from "@/hooks/useFilters";
 import {
   useGoodsIssueListQuery,
   useCreateGoodsIssueMutation,
+  useUpdateGoodsIssueMutation,
   useVoidGoodsIssueMutation,
 } from "../queries/warehouseQueries";
 import {
   GoodsIssueQueryParams,
   CreateGoodsIssueDTO,
+  UpdateGoodsIssueDTO,
   VoidGoodsIssueDTO,
 } from "../types/warehouse";
 
@@ -22,6 +24,7 @@ export function useGoodsIssue() {
 
   const { data, isLoading, isError, refetch } = useGoodsIssueListQuery(query);
   const createMutation = useCreateGoodsIssueMutation();
+  const updateMutation = useUpdateGoodsIssueMutation();
   const voidMutation = useVoidGoodsIssueMutation();
 
   const handleSearch = (search: string) => {
@@ -44,6 +47,10 @@ export function useGoodsIssue() {
     return createMutation.mutateAsync(dto);
   };
 
+  const updateIssue = async (dto: UpdateGoodsIssueDTO) => {
+    return updateMutation.mutateAsync(dto);
+  };
+
   const voidIssue = async (dto: VoidGoodsIssueDTO) => {
     return voidMutation.mutateAsync(dto);
   };
@@ -61,6 +68,8 @@ export function useGoodsIssue() {
     refetch,
     createIssue,
     isCreating: createMutation.isPending,
+    updateIssue,
+    isUpdating: updateMutation.isPending,
     voidIssue,
     isVoiding: voidMutation.isPending,
   };

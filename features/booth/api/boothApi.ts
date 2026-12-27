@@ -8,17 +8,17 @@ import type {
 } from "../types/booth";
 
 export const boothApi = {
-  getCatalog: () => read<BoothCatalog>("/booth/catalog"),
+  getCatalog: () => read<BoothCatalog>("/pos/catalog"),
 
   saveConfig: async (config: BoothConfig) =>
-    (await writeRecord<BoothCatalog>("/booth/config", config, "put")).data,
+    (await writeRecord<BoothCatalog>("/pos/config", config, "put")).data,
 
   listSales: (date?: string) =>
-    read<BoothSale[]>("/booth/sales", date ? { date } : undefined),
+    read<BoothSale[]>("/pos/sales", date ? { date } : undefined),
 
   createSale: async (dto: CreateBoothSaleDTO) =>
-    (await writeRecord<BoothSaleResult>("/booth/sales", dto)).data,
+    (await writeRecord<BoothSaleResult>("/pos/sales", dto)).data,
 
   voidSale: async (id: number, reason?: string) =>
-    (await writeRecord<BoothSale>(`/booth/sales/${id}/void`, { reason: reason ?? "" })).data,
+    (await writeRecord<BoothSale>(`/pos/sales/${id}/void`, { reason: reason ?? "" })).data,
 };

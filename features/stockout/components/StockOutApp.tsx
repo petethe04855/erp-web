@@ -36,7 +36,7 @@ const dayLabel = () =>
     month: "short",
   });
 
-const buildBoothOrderRef = (d = new Date()): string => {
+const buildPosOrderRef = (d = new Date()): string => {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Bangkok",
     year: "numeric",
@@ -49,7 +49,7 @@ const buildBoothOrderRef = (d = new Date()): string => {
   }).formatToParts(d);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? "00";
-  return `BOOTH-${get("year")}${get("month")}${get("day")}-${get("hour")}${get("minute")}${get("second")}`;
+  return `POS-${get("year")}${get("month")}${get("day")}-${get("hour")}${get("minute")}${get("second")}`;
 };
 
 interface StockOutAppProps {
@@ -111,9 +111,9 @@ export function StockOutApp({
     reason?: string,
   ) => {
     if (isGoodsIssue) {
+      const issueReason = reason?.trim() ?? "";
       const boxById = new Map(boxes.map((x) => [x.skuId, x]));
-      const orderRef = buildBoothOrderRef();
-      const issueReason = reason?.trim() || "ออกบูธ";
+      const orderRef = buildPosOrderRef();
       setIsSavingIssue(true);
       try {
         for (const l of lines) {
@@ -125,7 +125,7 @@ export function StockOutApp({
             sku: box.skuCode,
             quantity: l.qty,
             reason: issueReason,
-            warehouse: "Booth",
+            warehouse: "POS",
             orderNumber: orderRef,
           });
         }
@@ -134,7 +134,7 @@ export function StockOutApp({
         client.invalidateQueries({ queryKey: ["inventory"] });
         fb.show({
           tone: "ok",
-          message: `เบิกออกบูธผ่าน Goods Issue แล้ว ${label} (${orderRef})`,
+          message: `เบิกออก POS ผ่าน Goods Issue แล้ว ${label} (${orderRef})`,
         });
       } catch (e) {
         const raw = e instanceof Error ? e.message : "";
