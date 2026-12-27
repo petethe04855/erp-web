@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { BoxSummary, Round, StockOutSummary } from "../types/stockout";
 import type { QueuedBatch } from "../lib/queue";
 import b from "@/features/booth/components/booth.module.css";
@@ -98,6 +98,8 @@ export function CountView({
 }: Props) {
   const [round, setRound] = useState<Round>({});
   const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const reasonInputRef = useRef<HTMLTextAreaElement>(null);
   const adjust = (id: number, delta: number) =>
     setRound((r) => {
       const n = Math.max(0, (r[id] ?? 0) + delta);
@@ -133,10 +135,19 @@ export function CountView({
 
   const save = async () => {
     if (!total || isSaving) return;
+    const trimmedReason = reason.trim();
+    if (showReason && !trimmedReason) {
+      const msg = "ยังไม่ได้กรอกเหตุผลการเบิก";
+      setReasonError(msg);
+      onStockAlert?.(msg);
+      reasonInputRef.current?.focus();
+      return;
+    }
+    setReasonError(null);
     await onSave(
       lines.map((l) => ({ skuId: l.box.skuId, qty: l.qty })),
       label,
-      showReason ? reason.trim() : undefined,
+      showReason ? trimmedReason : undefined,
     );
     setRound({});
     setReason("");
@@ -181,15 +192,30 @@ export function CountView({
           )}
           {showReason && (
             <label className={s.roundReason}>
-              <span className={s.roundReasonLabel}>เหตุผลการเบิก</span>
+              <span className={s.roundReasonLabel}>
+                เหตุผลการเบิก<span className={s.roundReasonReq}>*</span>
+              </span>
               <textarea
+                ref={reasonInputRef}
                 rows={3}
-                className={s.roundReasonInput}
+                className={`${s.roundReasonInput} ${reasonError ? s.roundReasonInputError : ""}`}
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setReason(val);
+                  if (reasonError && val.trim()) {
+                    setReasonError(null);
+                  }
+                }}
                 placeholder={reasonPlaceholder}
+                aria-invalid={Boolean(reasonError)}
                 disabled={isSaving}
               />
+              {reasonError && (
+                <span className={s.roundReasonError} role="alert">
+                  {reasonError}
+                </span>
+              )}
             </label>
           )}
           <button type="button" className={s.saveBtn} disabled={total === 0 || isSaving} onClick={save}>

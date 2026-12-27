@@ -41,9 +41,13 @@
 .roundEmpty { color: var(--muted); font-size: 15px; padding: 6px 0; }
 .roundReason { display: grid; gap: 6px; }
 .roundReasonLabel { font: 600 13px var(--font-head); color: rgba(250, 243, 232, .75); }
+.roundReasonReq { color: #ff8a8a; margin-left: 2px; }
 .roundReasonInput { width: 100%; min-height: 88px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(250, 243, 232, .22); background: #221c17; color: #FAF3E8; font-size: 14px; line-height: 1.5; resize: vertical; outline: none; }
 .roundReasonInput::placeholder { color: rgba(250, 243, 232, .42); }
 .roundReasonInput:focus { border-color: rgba(250, 243, 232, .65); }
+.roundReasonInputError { border-color: #ef4444; }
+.roundReasonInputError:focus { border-color: #f87171; }
+.roundReasonError { font-size: 12px; color: #ff8a8a; }
 .saveBtn { margin-top: 4px; min-height: 54px; border-radius: 14px; background: #2d2620; color: #FAF3E8 !important; font: 700 16px var(--font-head) !important; }
 .saveBtn:not(:disabled):hover { background: #3a3129; }
 .saveBtn:disabled { opacity: .45; cursor: not-allowed; }

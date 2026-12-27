@@ -11,11 +11,13 @@ import { useGoodsIssue } from "@/features/warehouse/hooks/useGoodsIssue";
 import { GoodsIssueSearch } from "@/features/warehouse/components/GoodsIssueSearch";
 import { GoodsIssueTable } from "@/features/warehouse/components/GoodsIssueTable";
 import { GoodsIssueForm } from "@/features/warehouse/components/GoodsIssueForm";
+import { GoodsIssueEditDialog } from "@/features/warehouse/components/GoodsIssueEditDialog";
 import { GoodsIssueVoidDialog } from "@/features/warehouse/components/GoodsIssueVoidDialog";
 import type { GoodsIssueRecord } from "@/features/warehouse/types/warehouse";
 
 export default function GoodsIssuePage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<GoodsIssueRecord | null>(null);
   const [voidTarget, setVoidTarget] = useState<GoodsIssueRecord | null>(null);
 
   const {
@@ -31,6 +33,8 @@ export default function GoodsIssuePage() {
     refetch,
     createIssue,
     isCreating,
+    updateIssue,
+    isUpdating,
     voidIssue,
     isVoiding,
   } = useGoodsIssue();
@@ -59,7 +63,7 @@ export default function GoodsIssuePage() {
                 title="ไปหน้า Booth"
               >
                 <Store className="h-3.5 w-3.5 text-neutral-500" />
-                Booth
+                คีย์ข้อมูล
               </Link>
               <Button
                 size="sm"
@@ -80,6 +84,7 @@ export default function GoodsIssuePage() {
           isError={isError}
           onPageChange={handlePageChange}
           onRetry={refetch}
+          onEdit={setEditTarget}
           onVoid={setVoidTarget}
         />
       </div>
@@ -89,6 +94,15 @@ export default function GoodsIssuePage() {
         onOpenChange={setIsFormOpen}
         onSubmit={createIssue}
         isSubmitting={isCreating}
+      />
+
+      <GoodsIssueEditDialog
+        issue={editTarget}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+        onConfirm={updateIssue}
+        isSubmitting={isUpdating}
       />
 
       <GoodsIssueVoidDialog

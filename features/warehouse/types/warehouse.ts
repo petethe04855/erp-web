@@ -24,6 +24,15 @@ export interface VoidGoodsIssueDTO {
   reason: string;
 }
 
+export interface UpdateGoodsIssueDTO {
+  id: number;
+  sku: string;
+  quantity: number;
+  reason: string;
+  warehouse: string;
+  orderNumber?: string;
+}
+
 export interface GoodsReceiveQueryParams {
   search?: string;
   warehouse?: string;

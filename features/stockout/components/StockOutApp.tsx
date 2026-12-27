@@ -111,9 +111,16 @@ export function StockOutApp({
     reason?: string,
   ) => {
     if (isGoodsIssue) {
+      const issueReason = reason?.trim() ?? "";
+      if (!issueReason) {
+        fb.show({
+          tone: "error",
+          message: "ยังไม่ได้กรอกเหตุผลการเบิก",
+        });
+        return;
+      }
       const boxById = new Map(boxes.map((x) => [x.skuId, x]));
       const orderRef = buildBoothOrderRef();
-      const issueReason = reason?.trim() || "ออกบูธ";
       setIsSavingIssue(true);
       try {
         for (const l of lines) {
