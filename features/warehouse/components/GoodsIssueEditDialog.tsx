@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/select";
 import { SKUSelect } from "@/features/sku/components/SKUSelect";
 import type { GoodsIssueRecord, UpdateGoodsIssueDTO } from "../types/warehouse";
 
-const CHANNEL_OPTIONS = ["Manual", "Shopee", "TikTok", "Booth"] as const;
+const CHANNEL_OPTIONS = ["Manual", "Shopee", "TikTok", "POS"] as const;
 
 interface GoodsIssueEditDialogProps {
   issue: GoodsIssueRecord | null;
@@ -43,7 +43,7 @@ export function GoodsIssueEditDialog({
   }
 
   const parsedQty = Number(qty);
-  const willReissue = Boolean(
+  const hasStockChange = Boolean(
     issue &&
       (sku.trim().toUpperCase() !== (issue.sku || "").trim().toUpperCase() ||
         parsedQty !== issue.totalItems),
@@ -60,7 +60,7 @@ export function GoodsIssueEditDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={issue ? `แก้ไขใบเบิกสินค้า (${issue.issueNumber})` : "แก้ไขใบเบิกสินค้า"}
-      description="แก้ไขข้อมูลใบเบิกสินค้า หากเปลี่ยนรหัส SKU หรือจำนวน ระบบจะคืนสต็อกเดิมและออกใบเบิกใหม่ให้อัตโนมัติ"
+      description="แก้ไขข้อมูลใบเบิกสินค้า ระบบจะปรับยอดสต็อกและ Lot บนใบเบิกเดิมนี้โดยตรง"
       isSubmitting={isSubmitting}
       onSubmit={async () => {
         if (!issue) return;
@@ -80,10 +80,9 @@ export function GoodsIssueEditDialog({
         });
       }}
     >
-      {willReissue && (
+      {hasStockChange && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          มีการเปลี่ยนรหัส SKU หรือจำนวนเบิก — ระบบจะยกเลิกใบเบิกเดิม (คืนสต็อกและ Lot เดิม)
-          และสร้างใบเบิกใหม่ด้วยค่าที่แก้ไขในขั้นตอนเดียวเพื่อเก็บประวัติสต็อกครบถ้วน
+          มีการเปลี่ยนรหัส SKU หรือจำนวนเบิก — ระบบจะปรับยอดสต็อกและ Lot บนใบเบิกเดิมนี้โดยตรง (ไม่สร้างใบเบิกใหม่)
         </div>
       )}
 
@@ -113,7 +112,6 @@ export function GoodsIssueEditDialog({
           type="text"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          required
         />
       </label>
       <label className="block text-xs">

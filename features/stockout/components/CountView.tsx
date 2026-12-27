@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { BoxSummary, Round, StockOutSummary } from "../types/stockout";
 import type { QueuedBatch } from "../lib/queue";
 import b from "@/features/booth/components/booth.module.css";
@@ -92,14 +92,12 @@ export function CountView({
   onDiscard,
   isSaving,
   showReason = false,
-  reasonPlaceholder = "เช่น ออกบูธ, แจกตัวอย่าง",
+  reasonPlaceholder = "กรอกข้อมูล",
   enforceStock = false,
   onStockAlert,
 }: Props) {
   const [round, setRound] = useState<Round>({});
   const [reason, setReason] = useState("");
-  const [reasonError, setReasonError] = useState<string | null>(null);
-  const reasonInputRef = useRef<HTMLTextAreaElement>(null);
   const adjust = (id: number, delta: number) =>
     setRound((r) => {
       const n = Math.max(0, (r[id] ?? 0) + delta);
@@ -135,19 +133,10 @@ export function CountView({
 
   const save = async () => {
     if (!total || isSaving) return;
-    const trimmedReason = reason.trim();
-    if (showReason && !trimmedReason) {
-      const msg = "ยังไม่ได้กรอกเหตุผลการเบิก";
-      setReasonError(msg);
-      onStockAlert?.(msg);
-      reasonInputRef.current?.focus();
-      return;
-    }
-    setReasonError(null);
     await onSave(
       lines.map((l) => ({ skuId: l.box.skuId, qty: l.qty })),
       label,
-      showReason ? trimmedReason : undefined,
+      showReason ? reason.trim() : undefined,
     );
     setRound({});
     setReason("");
@@ -179,8 +168,16 @@ export function CountView({
             />
           ))}
         </div>
-        <aside className={s.round} aria-label="รอบนี้">
-          <h2 className={s.roundTitle}>รอบนี้</h2>
+        <aside
+          className={`${s.round} ${total === 0 ? s.roundIdle : ""}`}
+          aria-label="รอบนี้"
+        >
+          <div className={s.roundHead}>
+            <h2 className={s.roundTitle}>รอบนี้</h2>
+            {total > 0 && (
+              <span className={s.roundBadge}>{total} ชิ้น</span>
+            )}
+          </div>
           {total === 0 ? (
             <div className={s.roundEmpty}>แตะกล่องตามของที่หยิบออก</div>
           ) : (
@@ -192,30 +189,15 @@ export function CountView({
           )}
           {showReason && (
             <label className={s.roundReason}>
-              <span className={s.roundReasonLabel}>
-                เหตุผลการเบิก<span className={s.roundReasonReq}>*</span>
-              </span>
+              <span className={s.roundReasonLabel}>เหตุผลการเบิก</span>
               <textarea
-                ref={reasonInputRef}
                 rows={3}
-                className={`${s.roundReasonInput} ${reasonError ? s.roundReasonInputError : ""}`}
+                className={s.roundReasonInput}
                 value={reason}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setReason(val);
-                  if (reasonError && val.trim()) {
-                    setReasonError(null);
-                  }
-                }}
+                onChange={(e) => setReason(e.target.value)}
                 placeholder={reasonPlaceholder}
-                aria-invalid={Boolean(reasonError)}
                 disabled={isSaving}
               />
-              {reasonError && (
-                <span className={s.roundReasonError} role="alert">
-                  {reasonError}
-                </span>
-              )}
             </label>
           )}
           <button type="button" className={s.saveBtn} disabled={total === 0 || isSaving} onClick={save}>

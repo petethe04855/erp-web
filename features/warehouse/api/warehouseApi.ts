@@ -1,4 +1,4 @@
-import { list, searchList, writeRecord } from "@/lib/api";
+import { searchList, writeRecord } from "@/lib/api";
 import type { ReceiptRecord, IssueRecord } from "@/types/records";
 import type {
   GoodsReceiveRecord,
@@ -23,6 +23,7 @@ export function normalizeChannel(channel?: string, orderRef?: string): string {
   if (upper.includes("TIKTOK")) return "TikTok";
   if (upper.includes("SHOPEE")) return "Shopee";
   if (upper.includes("MANUAL")) return "Manual";
+  if (upper === "POS" || upper === "BOOTH") return "POS";
   if (upper.includes("ORDER")) {
     const ref = (orderRef || "").toUpperCase().trim();
     if (ref.startsWith("TT") || ref.includes("TIKTOK")) return "TikTok";

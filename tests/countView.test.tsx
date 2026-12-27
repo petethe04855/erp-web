@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { CountView, type DisplayBox } from "@/features/stockout/components/CountView";
 
 const SAMPLE_BOXES: DisplayBox[] = [
@@ -24,9 +24,9 @@ const SAMPLE_BOXES: DisplayBox[] = [
   },
 ];
 
-describe("CountView reason validation", () => {
-  it("blocks save and shows alert when showReason is true and reason is empty or whitespace", () => {
-    const onSave = vi.fn();
+describe("CountView reason input", () => {
+  it("allows saving with empty or whitespace reason as empty string without alert", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
     const onStockAlert = vi.fn();
 
     render(
@@ -40,26 +40,18 @@ describe("CountView reason validation", () => {
       />,
     );
 
-    // Add 1 item
     fireEvent.click(screen.getAllByRole("button", { name: /เพิ่ม ชาเขียว \(รอบนี้ 0\)/i })[0]);
-
-    // Click save without reason
     fireEvent.click(screen.getByRole("button", { name: /บันทึกออก/i }));
 
-    expect(onSave).not.toHaveBeenCalled();
-    expect(onStockAlert).toHaveBeenCalledWith("ยังไม่ได้กรอกเหตุผลการเบิก");
-    expect(screen.getByRole("alert")).toHaveTextContent("ยังไม่ได้กรอกเหตุผลการเบิก");
-
-    // Whitespace-only still blocks save
-    const textarea = screen.getByPlaceholderText(/เช่น ออกบูธ/i);
-    fireEvent.change(textarea, { target: { value: "   " } });
-    fireEvent.click(screen.getByRole("button", { name: /บันทึกออก/i }));
-
-    expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("ยังไม่ได้กรอกเหตุผลการเบิก");
+    expect(onStockAlert).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledTimes(1);
+    });
+    expect(onSave).toHaveBeenCalledWith([{ skuId: 101, qty: 1 }], "ชาเขียว 1", "");
   });
 
-  it("clears error on typing and calls onSave with trimmed reason", async () => {
+  it("calls onSave with trimmed reason when provided", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
 
     render(
@@ -73,19 +65,17 @@ describe("CountView reason validation", () => {
     );
 
     fireEvent.click(screen.getAllByRole("button", { name: /เพิ่ม ชาเขียว \(รอบนี้ 0\)/i })[0]);
-    fireEvent.click(screen.getByRole("button", { name: /บันทึกออก/i }));
-    expect(screen.getByRole("alert")).toHaveTextContent("ยังไม่ได้กรอกเหตุผลการเบิก");
-
-    const textarea = screen.getByPlaceholderText(/เช่น ออกบูธ/i);
+    const textarea = screen.getByPlaceholderText(/กรอกข้อมูล/i);
     fireEvent.change(textarea, { target: { value: "  ออกบูธเซนทรัล  " } });
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-
     fireEvent.click(screen.getByRole("button", { name: /บันทึกออก/i }));
-    expect(onSave).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledTimes(1);
+    });
     expect(onSave).toHaveBeenCalledWith([{ skuId: 101, qty: 1 }], "ชาเขียว 1", "ออกบูธเซนทรัล");
   });
 
-  it("saves normally without reason when showReason is false", () => {
+  it("saves normally without reason when showReason is false", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
 
     render(
@@ -101,6 +91,8 @@ describe("CountView reason validation", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /เพิ่ม ชาเขียว \(รอบนี้ 0\)/i })[0]);
     fireEvent.click(screen.getByRole("button", { name: /บันทึกออก/i }));
 
-    expect(onSave).toHaveBeenCalledWith([{ skuId: 101, qty: 1 }], "ชาเขียว 1", undefined);
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith([{ skuId: 101, qty: 1 }], "ชาเขียว 1", undefined);
+    });
   });
 });

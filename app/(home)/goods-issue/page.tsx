@@ -55,12 +55,12 @@ export default function GoodsIssuePage() {
           actions={
             <div className="flex items-center gap-2">
               <Link
-                href="/booth"
+                href="/pos"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
                   "h-9 whitespace-nowrap text-xs gap-1.5",
                 )}
-                title="ไปหน้า Booth"
+                title="ไปหน้า POS"
               >
                 <Store className="h-3.5 w-3.5 text-neutral-500" />
                 คีย์ข้อมูล
