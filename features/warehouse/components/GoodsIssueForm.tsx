@@ -81,7 +81,6 @@ export function GoodsIssueForm(props: Props) {
           type="text"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          required
         />
       </label>
       <label className="block text-xs">
@@ -90,6 +89,7 @@ export function GoodsIssueForm(props: Props) {
           <option>Manual</option>
           <option>Shopee</option>
           <option>TikTok</option>
+          <option>POS</option>
         </Select>
       </label>
       <label className="block text-xs font-medium">

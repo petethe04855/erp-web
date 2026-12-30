@@ -25,7 +25,7 @@ const PROTECTED_PREFIXES = [
   "/products",
   "/inventory",
   "/orders",
-  "/booth",
+  "/pos",
   "/stock-out",
   "/invoices",
   "/customers",

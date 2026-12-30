@@ -54,15 +54,15 @@ describe("proxy - auth routing", () => {
     expect(proxy(req("/dashboard", "1"))).toEqual({ kind: "next" });
   });
 
-  it("redirects unauthenticated /booth and /stock-out requests to /login with next param", () => {
-    expect(proxy(req("/booth", undefined))).toEqual({
+  it("redirects unauthenticated /pos and /stock-out requests to /login with next param", () => {
+    expect(proxy(req("/pos", undefined))).toEqual({
       kind: "redirect",
-      url: "http://localhost:3000/login?next=%2Fbooth",
+      url: "http://localhost:3000/login?next=%2Fpos",
     });
     expect(proxy(req("/stock-out", undefined))).toEqual({
       kind: "redirect",
       url: "http://localhost:3000/login?next=%2Fstock-out",
     });
-    expect(proxy(req("/booth", "1"))).toEqual({ kind: "next" });
+    expect(proxy(req("/pos", "1"))).toEqual({ kind: "next" });
   });
 });

@@ -3,7 +3,7 @@ import { DataTable } from "@/components/common/DataTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RecordDetails } from "@/features/erp/components/RecordDetails";
-import { RotateCcw } from "lucide-react";
+import { Pencil, RotateCcw } from "lucide-react";
 import type { GoodsIssueRecord } from "../types/warehouse";
 import type { ApiPaginationMeta } from "@/types/api";
 interface GoodsIssueTableProps {
@@ -13,6 +13,7 @@ interface GoodsIssueTableProps {
   isError: boolean;
   onPageChange: (page: number) => void;
   onRetry: () => void;
+  onEdit?: (issue: GoodsIssueRecord) => void;
   onVoid?: (issue: GoodsIssueRecord) => void;
 }
 export function GoodsIssueTable(props: GoodsIssueTableProps) {
@@ -45,6 +46,18 @@ export function GoodsIssueTable(props: GoodsIssueTableProps) {
       actions={(row) => (
         <div className="flex items-center justify-end gap-1.5">
           <RecordDetails resource="goods-issues" id={row.id} />
+          {row.canVoid && props.onEdit && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => props.onEdit?.(row)}
+              className="h-7 px-2 text-xs text-slate-700 border-slate-200 hover:bg-slate-50"
+            >
+              <Pencil className="mr-1 h-3 w-3" />
+              แก้ไข
+            </Button>
+          )}
           {row.canVoid && props.onVoid && (
             <Button
               type="button"
